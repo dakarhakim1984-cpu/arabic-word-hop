@@ -232,6 +232,163 @@ html, body {
   gap: 8px;
 }
 
+.title-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-study {
+  border: 2px solid var(--purple-dark);
+  background: #fff9db;
+  color: var(--purple-dark);
+  padding: 12px 22px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: clamp(15px, 1.9vw, 19px);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(62, 10, 99, 0.25);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.btn-study:hover {
+  background: #fff3b0;
+  transform: translateY(-2px);
+}
+
+/* SCREEN: STUDY / VOCABULARY PREPARATION */
+#screen-study {
+  flex-direction: column;
+  background: var(--stage-yellow);
+  padding: 14px 18px;
+  gap: 10px;
+}
+
+.study-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.study-title {
+  margin: 0;
+  font-size: clamp(20px, 2.8vw, 28px);
+  font-weight: 900;
+  color: var(--purple-dark);
+}
+
+.study-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.study-tab {
+  border: 1.5px solid #9d9964;
+  background: #fffbe0;
+  color: #3a361e;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.study-tab.active {
+  background: var(--purple-dark);
+  color: #fff;
+  border-color: var(--purple-dark);
+}
+
+.study-chapter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--olive);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.study-chapter-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+.study-chapter-ar {
+  font-family: var(--font-ar);
+  font-size: 22px;
+  direction: rtl;
+  color: #ffe89e;
+}
+
+.study-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  padding-right: 4px;
+  align-content: start;
+}
+
+.study-card {
+  background: #fff;
+  border: 1.5px solid #e2da9f;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s ease, transform 0.1s ease;
+}
+.study-card:hover {
+  border-color: var(--purple-yarn);
+  transform: translateY(-1px);
+}
+
+.study-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.study-ar {
+  font-family: var(--font-ar);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--purple-dark);
+  direction: rtl;
+  line-height: 1.3;
+}
+.study-ru {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2c281e;
+}
+
+.study-play-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f1e3ff;
+  color: var(--purple-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+}
+
 .title-note {
   font-size: 12px;
   color: #5e5a3b;
@@ -541,16 +698,16 @@ html, body {
 }
 .ball-btn[lang="ar"] {
   font-family: var(--font-ar);
-  font-size: clamp(24px, 3vw, 34px);
+  font-size: clamp(30px, 3.8vw, 44px);
   direction: rtl;
 }
 .ball-btn[lang="ru"] {
   font-family: var(--font-ui);
-  font-size: clamp(15px, 1.8vw, 21px);
+  font-size: clamp(18px, 2.2vw, 25px);
 }
 .ball-btn .key-badge {
   position: absolute;
-  bottom: 8%;
+  bottom: 4%;
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
@@ -586,13 +743,13 @@ html, body {
 }
 .prompt-word[lang="ar"] {
   font-family: var(--font-ar);
-  font-size: clamp(28px, 3.8vw, 40px);
+  font-size: clamp(32px, 4.2vw, 46px);
   line-height: 1.25;
   direction: rtl;
 }
 .prompt-word[lang="ru"] {
   font-family: var(--font-ui);
-  font-size: clamp(19px, 2.5vw, 28px);
+  font-size: clamp(22px, 2.8vw, 32px);
 }
 
 .speak-btn {
@@ -810,8 +967,12 @@ html, body {
   .prompt-dock { bottom: 3.5%; padding: 8px 14px; max-width: 88%; }
   .hud-pill { font-size: 12px; padding: 4px 9px; }
   .ball-btn .key-badge { display: none; }
-  .ball-btn[lang="ru"] { font-size: 13px; padding: 4px; }
-  .ball-btn[lang="ar"] { font-size: 20px; padding: 4px; }
+  .ball-btn[lang="ru"] { font-size: 15px; padding: 3px; line-height: 1.12; }
+  .ball-btn[lang="ar"] { font-size: 25px; padding: 3px; line-height: 1.15; }
+  #screen-study { padding: 10px 10px; gap: 8px; }
+  .study-grid { grid-template-columns: 1fr; }
+  .study-ar { font-size: 26px; }
+  .study-tab { padding: 5px 9px; font-size: 12px; }
 }
 </style>
 </head>
@@ -823,6 +984,7 @@ html, body {
       <p class="brand-sub">Арабский язык · Аль-Арабийя Байна Ядайк (главы 1-8)</p>
     </div>
     <div class="top-actions">
+      <button class="icon-btn" id="btn-top-study" type="button">Подготовка</button>
       <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true">Звук: вкл</button>
       <button class="icon-btn" id="btn-fullscreen" type="button">На весь экран</button>
     </div>
@@ -837,9 +999,29 @@ html, body {
         <div class="title-subtitle">АРАБСКИЙ · БАЙНА ЯДАЙК (ГЛАВЫ 1-8)</div>
       </div>
       <div class="title-footer">
-        <button class="btn-chevron" id="btn-play" type="button">ИГРАТЬ</button>
+        <div class="title-buttons">
+          <button class="btn-chevron" id="btn-play" type="button">ИГРАТЬ</button>
+          <button class="btn-study" id="btn-open-study" type="button">Подготовка (Словарь)</button>
+        </div>
         <div class="title-note" id="dict-count">Загрузка словаря...</div>
       </div>
+    </section>
+
+    <!-- SCREEN: STUDY / VOCABULARY PREPARATION -->
+    <section class="screen" id="screen-study" aria-label="Подготовка и словарь по главам">
+      <div class="study-top">
+        <h2 class="study-title">Подготовка · Словарь по главам</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-study" id="btn-study-play" type="button" style="padding:7px 14px;font-size:14px">Играть по этой главе</button>
+          <button class="btn-dark" id="btn-study-back" type="button" style="padding:8px 16px;font-size:14px">Назад</button>
+        </div>
+      </div>
+      <div class="study-tabs" id="study-tabs"></div>
+      <div class="study-chapter-head">
+        <span class="study-chapter-name" id="study-chapter-ru"></span>
+        <span class="study-chapter-ar" id="study-chapter-ar" lang="ar"></span>
+      </div>
+      <div class="study-grid" id="study-grid"></div>
     </section>
 
     <!-- SCREEN 2: PLAYER & SETTINGS -->
@@ -1007,7 +1189,6 @@ html, body {
   const HOP_DUR = 540;
   const LAND_SETTLE_DUR = 120;
   const BOUNCE_DUR = 620;
-  const SHUFFLE_INTERVAL_MS = 5000;
 
   // 15 strictly inanimate cartoon/arcade fail effects (player & all 10 rivals)
   const FAIL_EFFECTS = [
@@ -1054,9 +1235,9 @@ html, body {
     fxList: [],
     wrongFlash: { col: -1, until: 0 },
     ballBounce: { row: -1, col: -1, start: 0 },
-    shufflePulseUntil: 0,
-    nextShuffleAt: 0,
     hoverCol: -1,
+    studyChapterId: 1,
+    prevScreenBeforeStudy: "title",
     rafId: 0,
     raceSeq: 0,
     countdownTimer: 0,
@@ -2198,8 +2379,6 @@ html, body {
     state.particles = [];
     state.fxList = [];
     state.wrongFlash = { col: -1, until: 0 };
-    state.shufflePulseUntil = 0;
-    state.nextShuffleAt = 0;
     state.hoverCol = -1;
 
     showScreen("race");
@@ -2241,7 +2420,6 @@ html, body {
     const now = performance.now();
     state.raceActive = true;
     state.startTime = now;
-    state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
     for (const r of state.racers) {
       if (!r.isPlayer) {
         r.nextHopAt = now + r.minMs + Math.random() * (r.maxMs - r.minMs);
@@ -2251,26 +2429,81 @@ html, body {
     speakPrompt();
   }
 
-  // Shuffle the 4 choices on the player's current active row so correctCol moves to a new column
-  function shuffleActiveRowChoices(now) {
-    const player = state.racers[0];
-    if (!player || player.row >= TOTAL_ROWS) return false;
-    const rowData = state.rows[player.row];
-    if (!rowData || rowData.choices.length < 4) return false;
-
-    const prevCorrect = rowData.correctCol;
-    let nextChoices = shuffle(rowData.choices);
-    // Guarantee the correct answer moves to a different ball
-    if (nextChoices.indexOf(rowData.target) === prevCorrect) {
-      const swapWith = (prevCorrect + 1 + Math.floor(Math.random() * 3)) % 4;
-      [nextChoices[prevCorrect], nextChoices[swapWith]] = [nextChoices[swapWith], nextChoices[prevCorrect]];
+  // ---- Screen: Study / Vocabulary preparation by chapter ----
+  function openStudyScreen() {
+    unlockAudio();
+    if (state.screen === "race") {
+      state.raceSeq++;
+      stopVoice();
+      cancelRaceTimers();
+      state.fxList = [];
+      state.particles = [];
+      state.raceActive = false;
+      state.raceFinished = false;
     }
-    rowData.choices = nextChoices;
-    rowData.correctCol = nextChoices.indexOf(rowData.target);
-    state.shufflePulseUntil = now + 360;
-    state.wrongFlash = { col: -1, until: 0 };
-    updatePromptAndTargets();
-    return true;
+    if (state.screen !== "study") {
+      state.prevScreenBeforeStudy = state.screen === "race" ? "lobby" : state.screen;
+    }
+    if (state.chapterId !== "all") {
+      state.studyChapterId = Number(state.chapterId) || CHAPTERS[0].id;
+    }
+    renderStudyScreen();
+    showScreen("study");
+  }
+
+  function renderStudyScreen() {
+    const tabs = $("study-tabs");
+    tabs.replaceChildren();
+    const activeCh = CHAPTERS.find(c => c.id === state.studyChapterId) || CHAPTERS[0];
+    state.studyChapterId = activeCh.id;
+
+    for (const ch of CHAPTERS) {
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "study-tab" + (ch.id === activeCh.id ? " active" : "");
+      t.textContent = "Глава " + ch.id;
+      t.onclick = () => {
+        state.studyChapterId = ch.id;
+        playTick("ui");
+        renderStudyScreen();
+      };
+      tabs.append(t);
+    }
+
+    $("study-chapter-ru").textContent = `${activeCh.titleRu} (${activeCh.words.length} слов · нажми на слово для озвучки)`;
+    $("study-chapter-ar").textContent = activeCh.titleAr;
+
+    const grid = $("study-grid");
+    grid.replaceChildren();
+    for (const w of activeCh.words) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "study-card";
+      card.onclick = () => {
+        unlockAudio();
+        enqueueVoice(w, "ar", true);
+        enqueueVoice(w, "ru", false);
+      };
+
+      const wordsBox = document.createElement("div");
+      wordsBox.className = "study-words";
+      const arEl = document.createElement("div");
+      arEl.className = "study-ar";
+      arEl.lang = "ar";
+      arEl.textContent = w.ar;
+      const ruEl = document.createElement("div");
+      ruEl.className = "study-ru";
+      ruEl.textContent = w.ru;
+      wordsBox.append(arEl, ruEl);
+
+      const icon = document.createElement("span");
+      icon.className = "study-play-icon";
+      icon.textContent = "▶";
+      icon.setAttribute("aria-hidden", "true");
+
+      card.append(wordsBox, icon);
+      grid.append(card);
+    }
   }
 
   // Strictly inanimate geometric characters (zero eyes, zero faces, zero living beings)
@@ -2290,17 +2523,14 @@ html, body {
     }
   }
 
-  // Perspective projection matching Kitten Hop's camera geometry
+  // Perspective projection with large, easy-to-read yarn balls on both desktop and mobile
   function projectRow(dz, w, h) {
-    // dz = 0 -> bottom current oval platform
-    // dz = 1 -> front active row of 4 yarn balls (large, ~44% from top)
-    // dz = 2 -> second row ahead (~17% from top)
-    // dz = 3 -> far row (~3% from top)
     const scale = 1 / (1 + dz * 0.42);
     const yNorm = 0.85 - (1 - Math.pow(0.56, dz)) * 0.94;
     const y = h * yNorm;
-    const ballR = (w < 540 ? w * 0.112 : Math.min(w, h * 1.65) * 0.088) * scale;
-    const span = w * (w < 540 ? 0.78 : 0.74) * (0.98 / (1 + Math.max(0, dz - 1) * 0.28));
+    const isNarrow = w < 540;
+    const ballR = (isNarrow ? w * 0.146 : Math.min(w, h * 1.65) * 0.114) * scale;
+    const span = w * (isNarrow ? 0.77 : 0.78) * (0.98 / (1 + Math.max(0, dz - 1) * 0.28));
     const xs = [0, 1, 2, 3].map(c => w * 0.5 + (c - 1.5) * (span / 3));
     return { y, ballR, scale, xs };
   }
@@ -2599,16 +2829,6 @@ html, body {
           }
         }
       }
-
-      // Every 5 seconds, shuffle the 4 choices on the player's current row (only when player is idle, not mid-jump/bounce)
-      const playerBusy =
-        player.targetsPending ||
-        (player.hopStart && (now - player.hopStart) < (player.hopDur + LAND_SETTLE_DUR)) ||
-        (player.bounceStart && (now - player.bounceStart) < player.bounceDur);
-      if (!playerBusy && state.nextShuffleAt && now >= state.nextShuffleAt) {
-        shuffleActiveRowChoices(now);
-        state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
-      }
     }
 
     // Trigger 15 fun fail visual effects ONLY for player; bots get a simple rebound spark without cluttering the track
@@ -2665,7 +2885,6 @@ html, body {
         }
         if (player.targetsPending) {
           player.targetsPending = false;
-          state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
           updatePromptAndTargets();
           $("ball-targets").style.visibility = "visible";
           const nextRow = state.rows[player.row];
@@ -2809,12 +3028,7 @@ html, body {
             bounceScale = 1 + Math.sin(bt * Math.PI) * 0.14;
           }
         }
-        if (isActiveFront && now < state.shufflePulseUntil) {
-          const pt = 1 - (state.shufflePulseUntil - now) / 360;
-          bounceScale *= 1 + Math.sin(pt * Math.PI) * 0.09;
-        }
         const isHover = isActiveFront && state.hoverCol === c;
-        const isShuffling = isActiveFront && now < state.shufflePulseUntil;
         drawYarnBall(
           ctx,
           proj.xs[c],
@@ -2824,7 +3038,7 @@ html, body {
           "#b650e8",
           "#4b0a6e",
           wobble,
-          isHover || isShuffling,
+          isHover,
           isWrong
         );
 
@@ -3097,6 +3311,20 @@ html, body {
     }
 
     $("btn-play").onclick = () => { unlockAudio(); playTick("ui"); showScreen("setup"); };
+    $("btn-open-study").onclick = () => openStudyScreen();
+    $("btn-top-study").onclick = () => openStudyScreen();
+    $("btn-study-back").onclick = () => {
+      stopVoice();
+      playTick("ui");
+      showScreen(state.prevScreenBeforeStudy || "title");
+    };
+    $("btn-study-play").onclick = () => {
+      stopVoice();
+      state.chapterId = String(state.studyChapterId);
+      $("select-chapter").value = state.chapterId;
+      playTick("ui");
+      showScreen("setup");
+    };
     $("btn-setup-back").onclick = () => { playTick("ui"); showScreen("title"); };
     $("btn-next").onclick = () => {
       unlockAudio();
