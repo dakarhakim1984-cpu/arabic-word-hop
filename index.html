@@ -1004,8 +1004,8 @@ html, body {
     fast: { minMs: 4000, maxMs: 5000 }
   };
 
-  const HOP_DUR = 460;
-  const SCROLL_DUR = 280;
+  const HOP_DUR = 540;
+  const LAND_SETTLE_DUR = 120;
   const BOUNCE_DUR = 620;
   const SHUFFLE_INTERVAL_MS = 5000;
 
@@ -1715,16 +1715,18 @@ html, body {
   }
 
   // Strictly inanimate geometric characters (zero eyes, zero faces, zero living beings)
-  function drawInanimateFigure(ctx, x, y, size, color, shapeId, squashX = 1, squashY = 1) {
+  function drawInanimateFigure(ctx, x, y, size, color, shapeId, squashX = 1, squashY = 1, drawLocalShadow = true) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(squashX, squashY);
 
-    // Local ground shadow
-    ctx.fillStyle = "rgba(35, 10, 50, 0.26)";
-    ctx.beginPath();
-    ctx.ellipse(0, size * 0.05, size * 0.42, size * 0.13, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (drawLocalShadow) {
+      // Local ground shadow
+      ctx.fillStyle = "rgba(35, 10, 50, 0.26)";
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.05, size * 0.42, size * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (shapeId === "luntik") {
       // Strictly inanimate Luntik-inspired rounded geometric game piece (zero eyes, zero face, zero limbs)
@@ -2138,8 +2140,6 @@ html, body {
         fromCol: 1,
         hopStart: 0,
         hopDur: HOP_DUR,
-        scrollStart: 0,
-        scrollDur: SCROLL_DUR,
         bounceStart: 0,
         bounceDur: BOUNCE_DUR,
         bounceCol: -1,
@@ -2371,7 +2371,7 @@ html, body {
     if (player.row >= TOTAL_ROWS) return;
 
     const now = performance.now();
-    if (player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur)) return;
+    if (player.hopStart && (now - player.hopStart) < (player.hopDur + LAND_SETTLE_DUR)) return;
     if (player.bounceStart && (now - player.bounceStart) < player.bounceDur) return;
     const rowData = state.rows[player.row];
     state.attempts++;
@@ -2386,7 +2386,6 @@ html, body {
       player.row++;
       player.col = colIdx;
       player.hopStart = now;
-      player.scrollStart = now + player.hopDur;
       player.landedTriggered = false;
       player.targetsPending = player.row < TOTAL_ROWS;
       $("ball-targets").style.visibility = "hidden";
@@ -2464,7 +2463,7 @@ html, body {
     state.finishTimer = setTimeout(() => {
       state.finishTimer = 0;
       if (state.screen === "race" && state.raceSeq === mySeq) showResults();
-    }, playerLost ? (BOUNCE_DUR + 500) : (HOP_DUR + SCROLL_DUR + 240));
+    }, playerLost ? (BOUNCE_DUR + 500) : (HOP_DUR + LAND_SETTLE_DUR + 240));
   }
 
   function showResults() {
@@ -2580,7 +2579,6 @@ html, body {
             r.bounceStart = now;
             r.bounceCol = Math.floor(Math.random() * 4);
             r.bounceHitTriggered = false;
-            r.bounceFxId = FAIL_EFFECTS[Math.floor(Math.random() * FAIL_EFFECTS.length)].id;
             if (r.lives <= 0) {
               r.eliminated = true;
               r.eliminatedAt = now + BOUNCE_DUR;
@@ -2605,7 +2603,7 @@ html, body {
       // Every 5 seconds, shuffle the 4 choices on the player's current row (only when player is idle, not mid-jump/bounce)
       const playerBusy =
         player.targetsPending ||
-        (player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur)) ||
+        (player.hopStart && (now - player.hopStart) < (player.hopDur + LAND_SETTLE_DUR)) ||
         (player.bounceStart && (now - player.bounceStart) < player.bounceDur);
       if (!playerBusy && state.nextShuffleAt && now >= state.nextShuffleAt) {
         shuffleActiveRowChoices(now);
@@ -2613,65 +2611,63 @@ html, body {
       }
     }
 
-    // Trigger fun fail visual effect at apex (46%) of bounce-back for BOTH player AND visible rivals!
+    // Trigger 15 fun fail visual effects ONLY for player; bots get a simple rebound spark without cluttering the track
     const rectNow = $("race-canvas").getBoundingClientRect();
     for (const r of state.racers) {
       if (r.bounceStart && !r.bounceHitTriggered && (now - r.bounceStart) >= r.bounceDur * 0.46) {
         r.bounceHitTriggered = true;
-        const fxMeta = FAIL_EFFECTS.find(f => f.id === r.bounceFxId) || FAIL_EFFECTS[0];
         const dz = (r.row + 1) - state.cameraRow;
-        if (dz > 0.1 && dz < 3.4 && rectNow.width && rectNow.height) {
-          const proj = projectRow(dz, rectNow.width, rectNow.height);
-          const fxX = proj.xs[r.bounceCol];
-          const fxY = proj.y - proj.ballR * 0.35;
-          state.fxList.push({
-            type: fxMeta.id,
-            x: fxX,
-            y: fxY,
-            size: proj.ballR * (r.isPlayer ? 1.45 : 1.05),
-            start: now,
-            dur: 560,
-            dir: r.bounceCol < 2 ? -1 : 1
-          });
-          spawnSparkles(fxX, fxY, fxMeta.spark);
-        }
         if (r.isPlayer) {
+          const fxMeta = FAIL_EFFECTS.find(f => f.id === r.bounceFxId) || FAIL_EFFECTS[0];
+          if (dz > 0.1 && dz < 3.4 && rectNow.width && rectNow.height) {
+            const proj = projectRow(dz, rectNow.width, rectNow.height);
+            const fxX = proj.xs[r.bounceCol];
+            const fxY = proj.y - proj.ballR * 0.35;
+            state.fxList.push({
+              type: fxMeta.id,
+              x: fxX,
+              y: fxY,
+              size: proj.ballR * 1.48,
+              start: now,
+              dur: 560,
+              dir: r.bounceCol < 2 ? -1 : 1
+            });
+            spawnSparkles(fxX, fxY, fxMeta.spark);
+          }
           state.wrongFlash = { col: r.bounceCol, until: now + 380 };
           playTick(fxMeta.sound);
+        } else if (dz > 0.1 && dz < 3.4 && rectNow.width && rectNow.height) {
+          const proj = projectRow(dz, rectNow.width, rectNow.height);
+          spawnSparkles(proj.xs[r.bounceCol], proj.y - proj.ballR * 0.35, "#ff7961");
         }
       }
     }
 
-    // Two-phase Kitten Hop camera:
-    // Phase 1 (0..hopDur): camera STAYS on player.fromRow so the full leap onto the yarn ball is clearly visible!
-    // Phase 2 (hopDur..hopDur+scrollDur): camera glides smoothly forward to player.row.
+    // Continuous Kitten Hop 3D camera zoom-in simultaneous with the player's leap!
+    // Camera smoothly accelerates right after takeoff (12%..100%) so the target yarn ball zooms toward you as you land on it.
     if (player.hopStart) {
       const elapsed = now - player.hopStart;
-      if (elapsed < player.hopDur) {
-        state.cameraRow = player.fromRow;
-      } else {
-        if (!player.landedTriggered) {
-          player.landedTriggered = true;
-          state.ballBounce = { row: player.row, col: player.col, start: now };
-          const rect = $("race-canvas").getBoundingClientRect();
-          const proj = projectRow(1, rect.width, rect.height);
-          spawnSparkles(proj.xs[player.col], proj.y - proj.ballR * 0.45, player.color.light);
-          // Pronounce the guessed word on landing (male voice)
-          const landedRow = state.rows[player.row - 1];
-          if (landedRow) {
-            const answerLang = state.direction === "ar-ru" ? "ru" : "ar";
-            enqueueVoice(landedRow.target, answerLang, true);
-          }
+      const t = Math.min(1, elapsed / player.hopDur);
+      const camRaw = Math.max(0, Math.min(1, (t - 0.10) / 0.90));
+      const camEased = camRaw * camRaw * (3 - 2 * camRaw);
+      state.cameraRow = player.fromRow + (player.row - player.fromRow) * camEased;
+
+      if (t >= 1 && !player.landedTriggered) {
+        player.landedTriggered = true;
+        state.ballBounce = { row: player.row, col: player.col, start: now };
+        const rect = $("race-canvas").getBoundingClientRect();
+        spawnSparkles(rect.width * 0.5, rect.height * 0.78, player.color.light);
+        // Pronounce the guessed word on landing (male voice)
+        const landedRow = state.rows[player.row - 1];
+        if (landedRow) {
+          const answerLang = state.direction === "ar-ru" ? "ru" : "ar";
+          enqueueVoice(landedRow.target, answerLang, true);
         }
-        const st = Math.min(1, (elapsed - player.hopDur) / player.scrollDur);
-        const eased = st < 0.5 ? 4 * st * st * st : 1 - Math.pow(-2 * st + 2, 3) / 2;
-        state.cameraRow = player.fromRow + (player.row - player.fromRow) * eased;
-        if (st >= 1 && player.targetsPending) {
+        if (player.targetsPending) {
           player.targetsPending = false;
           state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
           updatePromptAndTargets();
           $("ball-targets").style.visibility = "visible";
-          // Queue pronunciation of the next target word right after the guessed word
           const nextRow = state.rows[player.row];
           if (nextRow) {
             const promptLang = state.direction === "ar-ru" ? "ar" : "ru";
@@ -2712,13 +2708,35 @@ html, body {
 
     const player = state.racers[0];
 
-    // 2. Draw upcoming rows from far to near (perspective depth)
+    // 2. Draw rows from far to near with continuous 3D camera zoom-in (1-to-1 Kitten Hop feel!)
     const maxVisRow = Math.min(TOTAL_ROWS, Math.ceil(state.cameraRow) + 3);
     const minVisRow = Math.max(1, Math.floor(state.cameraRow) + 1);
+    const isPlayerLeaping = player.hopStart && (now - player.hopStart) < player.hopDur;
+
+    // 2a. Departing old bottom pad smoothly slides downward out of view as camera zooms into the new ball
+    const camFrac = state.cameraRow - Math.floor(state.cameraRow);
+    const drawPadOval = (cx, cy, rx, ry, alpha = 1) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const padGrad = ctx.createRadialGradient(cx, cy - ry * 0.25, rx * 0.1, cx, cy, rx);
+      padGrad.addColorStop(0, "#a940dc");
+      padGrad.addColorStop(0.65, "#7e1ba8");
+      padGrad.addColorStop(1, "#520d75");
+      ctx.fillStyle = padGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(182, 84, 224, 0.72)";
+      for (let i = 0; i < 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        ctx.fillRect(cx + Math.cos(a) * (rx + 1.5) - 1.5, cy + Math.sin(a) * (ry + 1.5) - 1.5, 3, 3);
+      }
+      ctx.restore();
+    };
 
     for (let rowIdx = maxVisRow; rowIdx >= minVisRow; rowIdx--) {
       const dz = rowIdx - state.cameraRow;
-      if (dz <= 0.15) continue;
+      if (dz <= 0) continue;
       const proj = projectRow(dz, w, h);
 
       if (rowIdx === TOTAL_ROWS) {
@@ -2750,10 +2768,34 @@ html, body {
 
       const rowData = state.rows[rowIdx - 1];
       if (!rowData) continue;
-      const isPlayerLeaping = player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur);
       const isActiveFront = !isPlayerLeaping && (rowIdx === player.row + 1);
+      const isLandingRow = isPlayerLeaping && (rowIdx === player.row);
 
       for (let c = 0; c < 4; c++) {
+        // As camera zooms into the landing row (dz: 1 -> 0), the chosen ball morphs smoothly into the big bottom pad,
+        // while the other 3 balls fan outward past the screen edges just like a real 3D camera zoom!
+        if (isLandingRow && dz < 1) {
+          const zt = 1 - dz; // 0 -> 1 as ball approaches bottom
+          const zEase = zt * zt * (3 - 2 * zt);
+          if (c === player.col) {
+            const cx = proj.xs[c] + (w * 0.5 - proj.xs[c]) * zEase;
+            const cy = proj.y + (h * 0.88 - proj.y) * zEase;
+            const rx = proj.ballR + (w * 0.27 - proj.ballR) * zEase;
+            const ry = proj.ballR + (h * 0.22 - proj.ballR) * zEase;
+            drawPadOval(cx, cy, rx, ry, 1);
+            continue;
+          } else {
+            const sideDir = c < player.col ? -1 : 1;
+            const spreadX = proj.xs[c] + sideDir * w * 0.28 * zEase;
+            const dropY = proj.y + h * 0.32 * zEase;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - zEase * 1.15);
+            drawYarnBall(ctx, spreadX, dropY, proj.ballR * (1 + zEase * 0.35), "#7e1ba8", "#b650e8", "#4b0a6e");
+            ctx.restore();
+            continue;
+          }
+        }
+
         let wobble = 0;
         let isWrong = false;
         if (isActiveFront && state.wrongFlash.col === c && now < state.wrongFlash.until) {
@@ -2803,30 +2845,12 @@ html, body {
       }
     }
 
-    // 3. Draw bottom current oval yarn-pad (1-to-1 with Kitten Hop!)
-    ctx.save();
-    const padCx = w * 0.5;
-    const padCy = h * 0.88;
-    const padRx = w * 0.27;
-    const padRy = h * 0.22;
-    const padGrad = ctx.createRadialGradient(padCx, padCy - padRy * 0.25, padRx * 0.1, padCx, padCy, padRx);
-    padGrad.addColorStop(0, "#a940dc");
-    padGrad.addColorStop(0.65, "#7e1ba8");
-    padGrad.addColorStop(1, "#520d75");
-    ctx.fillStyle = padGrad;
-    ctx.beginPath();
-    ctx.ellipse(padCx, padCy, padRx, padRy, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Fuzzy rim along bottom oval
-    ctx.fillStyle = "rgba(182, 84, 224, 0.72)";
-    for (let i = 0; i < 64; i++) {
-      const a = (i / 64) * Math.PI * 2;
-      const fx = padCx + Math.cos(a) * (padRx + 1.5);
-      const fy = padCy + Math.sin(a) * (padRy + 1.5);
-      ctx.fillRect(fx - 1.5, fy - 1.5, 3, 3);
+    // 3. Draw current bottom pad (slides smoothly downward off-screen when camera zooms into the next ball!)
+    const padDrop = camFrac > 0.001 ? camFrac * h * 0.42 : 0;
+    const padAlpha = camFrac > 0.001 ? Math.max(0, 1 - camFrac * 1.35) : 1;
+    if (padAlpha > 0.02) {
+      drawPadOval(w * 0.5, h * 0.88 + padDrop, w * 0.27 * (1 + camFrac * 0.25), h * 0.22 * (1 + camFrac * 0.25), padAlpha);
     }
-    ctx.restore();
 
     // 4. Draw all 11 inanimate racers (10 bots + player) with forward leaps AND wrong-answer bounce-back arcs
     function getPadPosition(r) {
@@ -2935,28 +2959,66 @@ html, body {
         continue;
       }
 
-      const t = r.hopStart ? Math.min(1, (now - r.hopStart) / r.hopDur) : 1;
+      const elapsedHop = r.hopStart ? (now - r.hopStart) : r.hopDur + LAND_SETTLE_DUR;
+      const t = Math.min(1, elapsedHop / r.hopDur);
       const startA = getRacerAnchor(r, r.fromRow, r.fromCol);
       const endA = getRacerAnchor(r, r.row, r.col);
       const avgDz = startA.dz + (endA.dz - startA.dz) * t;
       if (avgDz < -0.35 || avgDz > 3.6) continue;
 
-      const easeT = t < 1 ? (t * (2 - t)) : 1;
-      const rx = startA.x + (endA.x - startA.x) * easeT;
-      const ry = startA.y + (endA.y - startA.y) * easeT;
-      const rSize = startA.size + (endA.size - startA.size) * easeT;
-
-      // High, unmistakable parabolic leap arc + squash & stretch
-      const arcPeak = Math.max(h * 0.17, rSize * 1.25);
-      const arc = t < 1 ? Math.sin(t * Math.PI) * arcPeak : 0;
-      const squashX = t < 1 ? 1 - Math.sin(t * Math.PI) * 0.16 : 1;
-      const squashY = t < 1 ? 1 + Math.sin(t * Math.PI) * 0.22 : 1;
+      // Natural Kitten Hop jump physics: takeoff anticipation (0..10%), high parabolic arc (10..100%), landing squash!
+      let rx, ry, rSize, arc = 0, squashX = 1, squashY = 1, tilt = 0;
+      if (t < 0.10) {
+        const pre = t / 0.10;
+        rx = startA.x;
+        ry = startA.y;
+        rSize = startA.size;
+        squashX = 1 + Math.sin(pre * Math.PI) * 0.18;
+        squashY = 1 - Math.sin(pre * Math.PI) * 0.20;
+      } else if (t < 1) {
+        const air = (t - 0.10) / 0.90;
+        const easeAir = air * air * (3 - 2 * air);
+        rx = startA.x + (endA.x - startA.x) * easeAir;
+        ry = startA.y + (endA.y - startA.y) * easeAir;
+        rSize = startA.size + (endA.size - startA.size) * easeAir;
+        const arcPeak = Math.max(h * 0.21, rSize * 1.45);
+        arc = Math.sin(air * Math.PI) * arcPeak;
+        squashX = 1 - Math.sin(air * Math.PI) * 0.16;
+        squashY = 1 + Math.sin(air * Math.PI) * 0.22;
+        const dx = endA.x - startA.x;
+        tilt = Math.max(-0.22, Math.min(0.22, dx / (w * 0.6))) * Math.sin(air * Math.PI);
+      } else {
+        rx = endA.x;
+        ry = endA.y;
+        rSize = endA.size;
+        const settle = (elapsedHop - r.hopDur) / LAND_SETTLE_DUR;
+        if (settle >= 0 && settle < 1) {
+          const sq = Math.sin(settle * Math.PI);
+          squashX = 1 + sq * 0.20;
+          squashY = 1 - sq * 0.18;
+        }
+      }
 
       if (r.isPlayer) {
         state.lastPlayerPos = { x: rx, y: ry - arc, size: rSize, t, bouncing: false };
       }
 
-      drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
+      // Draw grounded shadow separately so height off the track feels genuinely 3D!
+      if (arc > 1) {
+        const shScale = Math.max(0.45, 1 - arc / (h * 0.34));
+        ctx.save();
+        ctx.fillStyle = "rgba(35, 10, 50, " + (0.28 * shScale).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.ellipse(rx, ry + rSize * 0.04, rSize * 0.42 * shScale, rSize * 0.13 * shScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(rx, ry - arc);
+      if (tilt) ctx.rotate(tilt);
+      drawInanimateFigure(ctx, 0, 0, rSize, r.color, r.shape, squashX, squashY, arc <= 1);
+      ctx.restore();
     }
 
     // 5. Draw active cartoon fail effects (hammer, lightning, arrow, spring, etc.)
