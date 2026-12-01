@@ -345,26 +345,35 @@ html, body {
 .lobby-racers {
   flex: 1;
   display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 14px;
+  padding: 14px 18px 16px;
+  align-items: center;
+}
+
+.bots-grid {
+  display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  padding: 16px 18px 18px;
+  gap: 8px;
   align-items: center;
 }
 
 .racer-slot {
-  height: 100%;
-  max-height: 390px;
   border-radius: 10px;
-  padding: 14px 10px;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 4px;
   text-align: center;
 }
 
 .racer-slot.is-player {
+  height: 100%;
+  max-height: 390px;
+  padding: 12px 10px;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.36);
   border: 2px dashed rgba(124, 123, 82, 0.45);
 }
@@ -380,10 +389,11 @@ html, body {
 .racer-preview-btn:hover { transform: scale(1.07); }
 
 .racer-label {
-  font-size: 20px;
+  font-size: 13px;
   font-weight: 800;
   color: #1c1914;
 }
+.racer-slot.is-player .racer-label { font-size: 20px; }
 
 .racer-tip {
   font-size: 12px;
@@ -676,7 +686,8 @@ html, body {
   background: #fff;
   color: #222;
   border-radius: 6px;
-  overflow: hidden;
+  max-height: 195px;
+  overflow-y: auto;
 }
 
 .standing-row {
@@ -766,30 +777,33 @@ html, body {
   .lobby-name { padding: 12px 16px; }
   .lobby-bar { justify-content: space-between; padding: 10px 14px; }
   .lobby-racers {
-    grid-template-columns: repeat(4, 1fr);
-    padding: 8px 10px 10px;
+    grid-template-columns: 1fr;
+    padding: 6px 10px 8px;
     gap: 6px;
     align-content: center;
   }
-  .racer-slot {
-    padding: 6px 4px;
+  .bots-grid {
+    grid-template-columns: repeat(5, 1fr);
     gap: 4px;
+  }
+  .racer-slot {
+    padding: 4px 2px;
+    gap: 2px;
     max-height: none;
   }
   .racer-slot.is-player {
-    grid-column: 1 / -1;
-    padding: 8px 10px;
-    gap: 6px;
+    padding: 6px 8px;
+    gap: 4px;
   }
   .racer-slot:not(.is-player) canvas {
-    width: 56px !important;
-    height: 56px !important;
+    width: 38px !important;
+    height: 38px !important;
   }
   .racer-slot.is-player canvas {
-    width: 82px !important;
-    height: 82px !important;
+    width: 72px !important;
+    height: 72px !important;
   }
-  .racer-label { font-size: 13px; }
+  .racer-label { font-size: 11px; }
   .racer-slot.is-player .racer-label { font-size: 16px; }
   .results-grid { grid-template-columns: 1fr; }
   .btn-chevron { min-width: 148px; padding: 10px 24px; font-size: 18px; }
@@ -871,7 +885,7 @@ html, body {
         <div class="lobby-name" id="lobby-title">Гонка: Мухаммад</div>
         <div class="lobby-bar">
           <div class="ready-counter">
-            <strong>5 / 5</strong>
+            <strong>11 / 11</strong>
             <span>участники готовы</span>
           </div>
           <button class="btn-chevron" id="btn-start" type="button">СТАРТ</button>
@@ -966,7 +980,7 @@ html, body {
 
   const TOTAL_ROWS = 15;
   const MAX_LIVES = 3;
-  const BOT_MISTAKE_PROB = 0.175;
+  const BOT_COUNT = 10;
   const COLORS = [
     { id: "lilac", name: "Сиреневый", main: "#9b5de5", light: "#cea0ff", dark: "#6228a8", glow: "#eedcff" },
     { id: "blue", name: "Синий", main: "#1275f5", light: "#5cb1ff", dark: "#0a48a8", glow: "#a8dcff" },
@@ -992,6 +1006,7 @@ html, body {
 
   const HOP_DUR = 460;
   const SCROLL_DUR = 280;
+  const BOUNCE_DUR = 520;
 
   const state = {
     screen: "title",
@@ -1557,21 +1572,19 @@ html, body {
   }
 
   function getBotVisuals() {
-    const used = new Set([state.playerColorIdx]);
     const bots = [];
-    const botNames = ["Соперник 2", "Соперник 3", "Соперник 4", "Соперник 5"];
-    const preferredColors = [1, 2, 3, 4, 5, 0];
-    let bIdx = 0;
-    for (const cIdx of preferredColors) {
-      if (used.has(cIdx)) continue;
-      used.add(cIdx);
+    const paletteOrder = [1, 2, 3, 4, 5, 0];
+    for (let i = 0; i < BOT_COUNT; i++) {
+      let cIdx = paletteOrder[i % paletteOrder.length];
+      if (cIdx === state.playerColorIdx) {
+        cIdx = paletteOrder[(i + 1) % paletteOrder.length];
+      }
       bots.push({
-        name: botNames[bIdx],
+        name: "Соперник " + (i + 2),
+        shortName: "Соп. " + (i + 2),
         color: COLORS[cIdx],
-        shape: SHAPES[(state.playerShapeIdx + bIdx + 1) % SHAPES.length].id
+        shape: SHAPES[(state.playerShapeIdx + i + 1) % SHAPES.length].id
       });
-      bIdx++;
-      if (bots.length === 4) break;
     }
     return bots;
   }
@@ -1625,17 +1638,20 @@ html, body {
     pSlot.append(pBtn, pName, pTip, pills);
     container.append(pSlot);
 
-    // 3 Computer bots
+    // 10 Computer bots in a compact 5x2 grid
+    const botsGrid = document.createElement("div");
+    botsGrid.className = "bots-grid";
     for (const bot of getBotVisuals()) {
       const slot = document.createElement("div");
       slot.className = "racer-slot";
-      slot.append(createMiniFigureCanvas(bot.color, bot.shape, 118));
+      slot.append(createMiniFigureCanvas(bot.color, bot.shape, 72));
       const lbl = document.createElement("div");
       lbl.className = "racer-label";
-      lbl.textContent = bot.name;
+      lbl.textContent = bot.shortName;
       slot.append(lbl);
-      container.append(slot);
+      botsGrid.append(slot);
     }
+    container.append(botsGrid);
   }
 
   // ---- Screen 4: Live 2.5D Perspective Race (1-to-1 with Kitten Hop) ----
@@ -1677,6 +1693,11 @@ html, body {
     const bots = getBotVisuals();
     const spd = SPEED_CONFIG[state.speed];
 
+    // Exactly 1 randomly chosen bot finishes the race; the other 9 bots are eliminated at staggered rows (2..13)
+    const survivorIdx = Math.floor(Math.random() * bots.length);
+    const elimRows = shuffle([2, 3, 4, 5, 6, 8, 9, 11, 13]);
+    let elimCursor = 0;
+
     state.racers = [
       {
         id: "player",
@@ -1685,42 +1706,55 @@ html, body {
         color: COLORS[state.playerColorIdx],
         shape: SHAPES[state.playerShapeIdx].id,
         row: 0,
-        col: 1, // visual lane index (0..3)
+        col: 1,
         fromRow: 0,
         fromCol: 1,
         hopStart: 0,
         hopDur: HOP_DUR,
         scrollStart: 0,
         scrollDur: SCROLL_DUR,
+        bounceStart: 0,
+        bounceDur: BOUNCE_DUR,
+        bounceCol: -1,
+        bounceHitTriggered: true,
         landedTriggered: true,
         targetsPending: false,
         lives: MAX_LIVES,
         eliminated: false,
         eliminatedAt: 0,
-        stumbleUntil: 0,
         finishMs: null
       },
-      ...bots.map((b, i) => ({
-        id: "bot-" + i,
-        name: b.name,
-        isPlayer: false,
-        color: b.color,
-        shape: b.shape,
-        row: 0,
-        col: i % 4,
-        fromRow: 0,
-        fromCol: i % 4,
-        hopStart: 0,
-        hopDur: HOP_DUR,
-        nextHopAt: 0,
-        minMs: spd.minMs + i * ((spd.maxMs - spd.minMs) * 0.08),
-        maxMs: spd.maxMs - (3 - i) * ((spd.maxMs - spd.minMs) * 0.08),
-        lives: MAX_LIVES,
-        eliminated: false,
-        eliminatedAt: 0,
-        stumbleUntil: 0,
-        finishMs: null
-      }))
+      ...bots.map((b, i) => {
+        const isSurvivor = i === survivorIdx;
+        const failAtRow = isSurvivor ? -1 : elimRows[elimCursor++];
+        const span = spd.maxMs - spd.minMs;
+        const frac = i / Math.max(1, bots.length - 1);
+        return {
+          id: "bot-" + i,
+          name: b.name,
+          isPlayer: false,
+          color: b.color,
+          shape: b.shape,
+          row: 0,
+          col: i % 4,
+          fromRow: 0,
+          fromCol: i % 4,
+          hopStart: 0,
+          hopDur: HOP_DUR,
+          bounceStart: 0,
+          bounceDur: BOUNCE_DUR,
+          bounceCol: -1,
+          nextHopAt: 0,
+          minMs: spd.minMs + frac * (span * 0.2),
+          maxMs: spd.maxMs - (1 - frac) * (span * 0.2),
+          lives: MAX_LIVES,
+          isSurvivor,
+          failAtRow,
+          eliminated: false,
+          eliminatedAt: 0,
+          finishMs: null
+        };
+      })
     ];
 
     state.cameraRow = 0;
@@ -1881,6 +1915,7 @@ html, body {
 
     const now = performance.now();
     if (player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur)) return;
+    if (player.bounceStart && (now - player.bounceStart) < player.bounceDur) return;
     const rowData = state.rows[player.row];
     state.attempts++;
 
@@ -1906,15 +1941,17 @@ html, body {
         finishRace();
       }
     } else {
+      // Wrong choice: leap toward the wrong yarn ball and bounce back to the pad!
       state.streak = 0;
       player.lives = Math.max(0, player.lives - 1);
-      player.stumbleUntil = now + 380;
-      state.wrongFlash = { col: colIdx, until: now + 320 };
+      player.bounceStart = now;
+      player.bounceCol = colIdx;
+      player.bounceHitTriggered = false;
       state.missedMap.set(rowData.target.ar, rowData.target);
-      playTick("wrong");
+      playTick("hop");
       if (player.lives <= 0) {
         player.eliminated = true;
-        player.eliminatedAt = now;
+        player.eliminatedAt = now + BOUNCE_DUR;
         $("ball-targets").style.visibility = "hidden";
         finishRace(true);
       }
@@ -1950,27 +1987,17 @@ html, body {
     const elapsed = performance.now() - state.startTime;
     state.elapsedMs = elapsed;
 
-    // Simulate remaining steps for active bots so ~half naturally finish and ~half fall on 3 errors
+    // Resolve remaining bots: the 1 survivor finishes, the other 9 are eliminated at their target rows
     for (const r of state.racers) {
       if (r.isPlayer || r.eliminated || r.finishMs != null) continue;
-      let simRow = r.row;
-      let simLives = r.lives;
-      let simTime = elapsed;
       const avg = ((r.minMs || 7000) + (r.maxMs || 8000)) / 2;
-      while (simRow < TOTAL_ROWS && simLives > 0) {
-        simTime += avg;
-        if (Math.random() < BOT_MISTAKE_PROB) {
-          simLives--;
-        } else {
-          simRow++;
-        }
-      }
-      if (simLives <= 0) {
+      if (r.isSurvivor) {
+        const remaining = Math.max(0, TOTAL_ROWS - r.row);
+        r.finishMs = elapsed + remaining * avg;
+      } else {
         r.eliminated = true;
         r.lives = 0;
-        r.row = simRow;
-      } else {
-        r.finishMs = simTime;
+        r.row = Math.min(TOTAL_ROWS - 1, Math.max(r.row, r.failAtRow));
       }
     }
 
@@ -1979,7 +2006,7 @@ html, body {
     state.finishTimer = setTimeout(() => {
       state.finishTimer = 0;
       if (state.screen === "race" && state.raceSeq === mySeq) showResults();
-    }, playerLost ? 650 : (HOP_DUR + SCROLL_DUR + 240));
+    }, playerLost ? (BOUNCE_DUR + 500) : (HOP_DUR + SCROLL_DUR + 240));
   }
 
   function showResults() {
@@ -2075,25 +2102,40 @@ html, body {
       state.elapsedMs = now - state.startTime;
       updateHud();
 
-      // Advance computer bots (each bot has 3 lives and ~17.5% mistake rate so ~half finish)
+      // Advance 10 computer bots: exactly 1 survivor finishes; the other 9 make wrong bounce-back jumps & drop out!
       for (const r of state.racers) {
         if (r.isPlayer || r.eliminated || r.row >= TOTAL_ROWS) continue;
         if (now >= r.nextHopAt) {
-          if (Math.random() < BOT_MISTAKE_PROB) {
+          const targetRowData = state.rows[r.row];
+          const correctCol = targetRowData ? targetRowData.correctCol : 0;
+          const wrongCols = [0, 1, 2, 3].filter(c => c !== correctCol);
+
+          let makeMistake = false;
+          if (!r.isSurvivor) {
+            if (r.row >= r.failAtRow) {
+              makeMistake = true;
+            } else if (r.lives > 1 && Math.random() < 0.28) {
+              makeMistake = true;
+            }
+          } else if (r.lives > 1 && Math.random() < 0.12) {
+            makeMistake = true;
+          }
+
+          if (makeMistake) {
             r.lives = Math.max(0, r.lives - 1);
-            r.stumbleUntil = now + 450;
+            r.bounceStart = now;
+            r.bounceCol = wrongCols[Math.floor(Math.random() * wrongCols.length)];
             if (r.lives <= 0) {
               r.eliminated = true;
-              r.eliminatedAt = now;
+              r.eliminatedAt = now + BOUNCE_DUR;
             } else {
               r.nextHopAt = now + r.minMs + Math.random() * (r.maxMs - r.minMs);
             }
           } else {
             r.fromRow = r.row;
             r.fromCol = r.col;
-            const targetRowData = state.rows[r.row];
             r.row++;
-            r.col = targetRowData ? targetRowData.correctCol : Math.floor(Math.random() * 4);
+            r.col = correctCol;
             r.hopStart = now;
             if (r.row >= TOTAL_ROWS) {
               r.finishMs = now - state.startTime;
@@ -2103,6 +2145,16 @@ html, body {
           }
         }
       }
+    }
+
+    // Trigger wrong-ball hit feedback at apex (50%) of player's bounce-back jump
+    if (player.bounceStart && !player.bounceHitTriggered && (now - player.bounceStart) >= player.bounceDur * 0.48) {
+      player.bounceHitTriggered = true;
+      state.wrongFlash = { col: player.bounceCol, until: now + 340 };
+      playTick("wrong");
+      const rect = $("race-canvas").getBoundingClientRect();
+      const proj = projectRow(1, rect.width, rect.height);
+      spawnSparkles(proj.xs[player.bounceCol], proj.y - proj.ballR * 0.35, "#ff5252");
     }
 
     // Two-phase Kitten Hop camera:
@@ -2285,23 +2337,35 @@ html, body {
     }
     ctx.restore();
 
-    // 4. Draw all 5 inanimate racers (4 bots + player) with clear 2.5D parabolic leap and elimination fall
-    const slotOffsets = [-0.20, -0.10, 0.0, 0.10, 0.20];
+    // 4. Draw all 11 inanimate racers (10 bots + player) with forward leaps AND wrong-answer bounce-back arcs
+    function getPadPosition(r) {
+      if (r.isPlayer) {
+        return { x: w * 0.31, y: h * 0.855, size: Math.min(w, h * 1.6) * 0.13 };
+      }
+      const bIdx = Number(r.id.split("-")[1]);
+      const rowBand = bIdx < 5 ? 0 : 1;
+      const colInBand = bIdx % 5;
+      const xStart = rowBand === 0 ? 0.42 : 0.38;
+      const xStep = 0.068;
+      return {
+        x: w * (xStart + colInBand * xStep),
+        y: h * (rowBand === 0 ? 0.775 : 0.835),
+        size: Math.min(w, h * 1.6) * 0.068
+      };
+    }
+
     function getRacerAnchor(r, rowVal, colVal) {
       const dz = rowVal - state.cameraRow;
-      const slotIdx = r.isPlayer ? 0 : (Number(r.id.split("-")[1]) + 1);
-      const padA = {
-        x: w * (0.5 + slotOffsets[slotIdx]),
-        y: h * (r.isPlayer ? 0.85 : 0.81),
-        size: Math.min(w, h * 1.6) * (r.isPlayer ? 0.13 : 0.088),
-        dz
-      };
+      const pad = getPadPosition(r);
+      const padA = { x: pad.x, y: pad.y, size: pad.size, dz };
       if (dz <= 0) return padA;
       const proj = projectRow(dz, w, h);
+      // Slight horizontal offset for bots sharing a ball so they don't completely overlap
+      const bShift = r.isPlayer ? 0 : (((Number(r.id.split("-")[1]) % 3) - 1) * proj.ballR * 0.22);
       const ballA = {
-        x: proj.xs[colVal],
+        x: proj.xs[colVal] + bShift,
         y: proj.y - proj.ballR * 0.56,
-        size: proj.ballR * 1.38,
+        size: proj.ballR * (r.isPlayer ? 1.38 : 1.02),
         dz
       };
       if (dz >= 1) return ballA;
@@ -2320,15 +2384,52 @@ html, body {
     });
 
     for (const r of sortedForDepth) {
-      if (r.eliminated) {
-        const ft = Math.min(1, (now - r.eliminatedAt) / 520);
+      // Check if racer is currently doing a wrong-answer jump & bounce-back
+      const isBouncing = r.bounceStart && (now - r.bounceStart) < r.bounceDur;
+      if (r.eliminated && now >= r.eliminatedAt) {
+        const ft = Math.min(1, (now - r.eliminatedAt) / 480);
         if (ft >= 1) continue;
         const baseA = getRacerAnchor(r, r.row, r.col);
         if (baseA.dz < -0.35 || baseA.dz > 3.6) continue;
         ctx.save();
         ctx.globalAlpha = 1 - ft;
-        drawInanimateFigure(ctx, baseA.x, baseA.y + ft * h * 0.16, baseA.size * (1 - ft * 0.25), r.color, r.shape, 1, 1);
+        drawInanimateFigure(ctx, baseA.x, baseA.y + ft * h * 0.18, baseA.size * (1 - ft * 0.25), r.color, r.shape, 1, 1);
         ctx.restore();
+        continue;
+      }
+
+      if (isBouncing) {
+        const bt = Math.min(1, (now - r.bounceStart) / r.bounceDur);
+        const startA = getRacerAnchor(r, r.row, r.col);
+        const hitA = getRacerAnchor(r, r.row + 1, r.bounceCol);
+        if (startA.dz < -0.35 || startA.dz > 3.6) continue;
+
+        let rx, ry, rSize, arc, squashX, squashY;
+        if (bt < 0.5) {
+          // Outbound leap toward the wrong ball
+          const u = bt / 0.5;
+          const easeU = u * (2 - u);
+          rx = startA.x + (hitA.x - startA.x) * easeU;
+          ry = startA.y + (hitA.y - startA.y) * easeU;
+          rSize = startA.size + (hitA.size - startA.size) * easeU;
+          arc = Math.sin(u * Math.PI) * Math.max(h * 0.14, rSize * 1.05);
+          squashX = 1 - Math.sin(u * Math.PI) * 0.14;
+          squashY = 1 + Math.sin(u * Math.PI) * 0.18;
+        } else {
+          // Rebound flight back to starting pad/ball
+          const u = (bt - 0.5) / 0.5;
+          const easeU = u * u * (3 - 2 * u);
+          rx = hitA.x + (startA.x - hitA.x) * easeU;
+          ry = hitA.y + (startA.y - hitA.y) * easeU;
+          rSize = hitA.size + (startA.size - hitA.size) * easeU;
+          arc = Math.sin(u * Math.PI) * Math.max(h * 0.12, rSize * 0.9);
+          squashX = 1 + Math.sin(u * Math.PI) * 0.14;
+          squashY = 1 - Math.sin(u * Math.PI) * 0.14;
+        }
+        if (r.isPlayer) {
+          state.lastPlayerPos = { x: rx, y: ry - arc, size: rSize, bt, bouncing: true };
+        }
+        drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
         continue;
       }
 
@@ -2339,13 +2440,9 @@ html, body {
       if (avgDz < -0.35 || avgDz > 3.6) continue;
 
       const easeT = t < 1 ? (t * (2 - t)) : 1;
-      let rx = startA.x + (endA.x - startA.x) * easeT;
+      const rx = startA.x + (endA.x - startA.x) * easeT;
       const ry = startA.y + (endA.y - startA.y) * easeT;
       const rSize = startA.size + (endA.size - startA.size) * easeT;
-
-      if (now < r.stumbleUntil) {
-        rx += Math.sin(now * 0.07) * 6;
-      }
 
       // High, unmistakable parabolic leap arc + squash & stretch
       const arcPeak = Math.max(h * 0.17, rSize * 1.25);
@@ -2354,7 +2451,7 @@ html, body {
       const squashY = t < 1 ? 1 + Math.sin(t * Math.PI) * 0.22 : 1;
 
       if (r.isPlayer) {
-        state.lastPlayerPos = { x: rx, y: ry - arc, size: rSize, t };
+        state.lastPlayerPos = { x: rx, y: ry - arc, size: rSize, t, bouncing: false };
       }
 
       drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
@@ -2390,18 +2487,20 @@ html, body {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(barX - barW / 2 - 2, barY, barW + 4, 6);
 
-    // 5 colored dots rising bottom -> top (grey dot if eliminated)
-    const dotR = Math.max(4.5, barW * 0.44);
-    state.racers.forEach((r, i) => {
+    // 11 dots rising bottom -> top (bots first, player on top; grey if eliminated)
+    const dotR = Math.max(4, barW * 0.42);
+    const drawOrder = state.racers.slice().reverse();
+    drawOrder.forEach((r) => {
       const pct = Math.min(1, r.row / TOTAL_ROWS);
       const dy = barY + barH - pct * (barH - 6);
-      const dx = barX + (i - 2) * (dotR * 1.05);
+      const offset = r.isPlayer ? 0 : (((Number(r.id.split("-")[1]) % 5) - 2) * (dotR * 0.65));
+      const dx = barX + offset;
       ctx.fillStyle = r.eliminated ? "#7a7a7a" : r.color.main;
       ctx.beginPath();
-      ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
+      ctx.arc(dx, dy, r.isPlayer ? dotR * 1.25 : dotR * 0.85, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#fff";
-      ctx.lineWidth = r.isPlayer ? 2 : 1;
+      ctx.lineWidth = r.isPlayer ? 2 : 0.9;
       ctx.stroke();
     });
     ctx.restore();
