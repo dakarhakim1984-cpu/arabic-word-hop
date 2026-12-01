@@ -1,0 +1,2500 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Прыжки по словам · Байна Ядайк</title>
+<style>
+:root {
+  --page-bg: #fcf7c4;
+  --stage-yellow: #fdf89b;
+  --stage-lavender: #dfc9e8;
+  --olive: #7c7b52;
+  --olive-dark: #5f5e3d;
+  --orange: #f5981b;
+  --orange-hi: #f8b334;
+  --orange-edge: #e26425;
+  --purple-dark: #3e0a63;
+  --purple-yarn: #7e1ba8;
+  --ink: #1e1828;
+  --muted: #5b5647;
+  --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-ar: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+.topbar {
+  width: min(1029px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 28px);
+  color: #a96708;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #8b6a24;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: 1px solid #d5c16a;
+  background: #f8ea9e;
+  color: #7c520c;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.icon-btn:hover { background: #f3de77; }
+
+.stage-wrap {
+  position: relative;
+  width: min(1029px, 100%);
+  aspect-ratio: 1029 / 587;
+  min-height: 420px;
+  background: var(--stage-yellow);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(90, 74, 20, 0.16);
+  user-select: none;
+}
+
+.stage-wrap:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  border-radius: 0;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.screen.active { display: flex; }
+
+/* Signature Arcademics Chevron Button */
+.btn-chevron {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 185px;
+  padding: 13px 34px;
+  border: 0;
+  background: linear-gradient(180deg, #faa526 0%, #f18d14 100%);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: clamp(19px, 2.4vw, 26px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 12px 50%);
+  filter: drop-shadow(0 4px 0 #b8660a);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.btn-chevron:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 6px 0 #b8660a);
+}
+.btn-chevron:active {
+  transform: translateY(2px);
+  filter: drop-shadow(0 2px 0 #b8660a);
+}
+
+.btn-dark {
+  border: 0;
+  background: #2f2f2b;
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.btn-dark:hover { background: #1e1e1b; }
+
+/* SCREEN 1: TITLE */
+#screen-title {
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--stage-yellow);
+  padding: 20px 18px 26px;
+}
+
+#title-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.title-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.ribbon {
+  position: relative;
+  background: var(--orange);
+  color: var(--purple-dark);
+  padding: 8px 34px;
+  font-size: clamp(22px, 3.8vw, 42px);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 rgba(90, 50, 0, 0.18);
+}
+.ribbon::before, .ribbon::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 28px;
+  height: 100%;
+  background: var(--orange-edge);
+  z-index: -1;
+}
+.ribbon::before {
+  left: -20px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+}
+.ribbon::after {
+  right: -20px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+}
+
+.title-subtitle {
+  margin-top: 10px;
+  font-size: clamp(14px, 2vw, 22px);
+  font-weight: 900;
+  color: var(--purple-dark);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.title-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-note {
+  font-size: 12px;
+  color: #5e5a3b;
+  font-weight: 600;
+}
+
+/* SCREEN 2: SETUP / NAME */
+#screen-setup {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--stage-yellow);
+}
+
+.setup-card {
+  width: min(560px, 100%);
+  background: var(--olive);
+  color: #fff;
+  padding: 26px 28px 22px;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(60, 56, 20, 0.22);
+}
+
+.setup-card h2 {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-style: italic;
+  font-weight: 900;
+}
+
+.setup-hint {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #f4f2d8;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f6f4dc;
+}
+
+.field input, .field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: #242119;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.setup-actions {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* SCREEN 3: READY ROOM / LOBBY */
+#screen-lobby {
+  flex-direction: column;
+  background: var(--stage-yellow);
+}
+
+.lobby-top {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 78px;
+}
+
+.lobby-name {
+  padding: 18px 26px;
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 900;
+  font-style: italic;
+  color: #161411;
+  display: flex;
+  align-items: center;
+}
+
+.lobby-bar {
+  background: var(--olive);
+  color: #fff;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ready-counter {
+  text-align: center;
+  line-height: 1.2;
+}
+.ready-counter strong { display: block; font-size: 20px; }
+.ready-counter span { font-size: 12px; color: #f0edd0; }
+
+.lobby-racers {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  padding: 16px 18px 18px;
+  align-items: center;
+}
+
+.racer-slot {
+  height: 100%;
+  max-height: 390px;
+  border-radius: 10px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.racer-slot.is-player {
+  background: rgba(255, 255, 255, 0.36);
+  border: 2px dashed rgba(124, 123, 82, 0.45);
+}
+
+.racer-preview-btn {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 14px;
+  transition: transform 0.14s ease;
+}
+.racer-preview-btn:hover { transform: scale(1.07); }
+
+.racer-label {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1c1914;
+}
+
+.racer-tip {
+  font-size: 12px;
+  color: #5d593a;
+  font-weight: 600;
+}
+
+.shape-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.shape-pill {
+  border: 1px solid #aba66b;
+  background: #fff9c4;
+  color: #3d3920;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shape-pill.active {
+  background: var(--purple-dark);
+  color: #fff;
+  border-color: var(--purple-dark);
+}
+
+/* SCREEN 4: LIVE RACE */
+#screen-race {
+  background: var(--stage-yellow);
+}
+
+#race-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.race-hud {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: rgba(62, 10, 99, 0.86);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lives-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.life-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5c72;
+  border: 1.5px solid #ffd5dc;
+  display: inline-block;
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+.life-dot.lost {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(0.75);
+}
+
+.hud-btn {
+  border: 0;
+  background: rgba(47, 47, 43, 0.85);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hud-btn:hover { background: #1e1e1b; }
+
+/* Interactive word targets synced over the 4 front yarn balls */
+.ball-targets {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ball-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  line-height: 1.2;
+  text-shadow: 0 2px 6px rgba(34, 4, 58, 0.92), 0 0 2px rgba(34, 4, 58, 0.95);
+  transition: transform 0.1s ease;
+  outline: none;
+}
+.ball-btn:hover, .ball-btn:focus-visible {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+.ball-btn:focus-visible {
+  box-shadow: 0 0 0 4px rgba(255, 214, 70, 0.9);
+}
+.ball-btn[lang="ar"] {
+  font-family: var(--font-ar);
+  font-size: clamp(24px, 3vw, 34px);
+  direction: rtl;
+}
+.ball-btn[lang="ru"] {
+  font-family: var(--font-ui);
+  font-size: clamp(15px, 1.8vw, 21px);
+}
+.ball-btn .key-badge {
+  position: absolute;
+  bottom: 8%;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+  text-shadow: none;
+  pointer-events: none;
+}
+
+/* Bottom-center dark-purple prompt pill (exact Kitten Hop REPLAY WORD position) */
+.prompt-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #3b0764;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(34, 4, 58, 0.4);
+  border: 2px solid rgba(220, 165, 255, 0.35);
+  max-width: 78%;
+}
+
+.prompt-word {
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prompt-word[lang="ar"] {
+  font-family: var(--font-ar);
+  font-size: clamp(28px, 3.8vw, 40px);
+  line-height: 1.25;
+  direction: rtl;
+}
+.prompt-word[lang="ru"] {
+  font-family: var(--font-ui);
+  font-size: clamp(19px, 2.5vw, 28px);
+}
+
+.speak-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.speak-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(253, 248, 155, 0.55);
+  pointer-events: none;
+}
+.countdown-overlay[hidden] { display: none; }
+.countdown-text {
+  font-size: clamp(54px, 9vw, 96px);
+  font-weight: 900;
+  font-style: italic;
+  color: var(--purple-dark);
+  text-shadow: 0 5px 0 #faa526;
+}
+
+/* SCREEN 5: RESULTS */
+#screen-results {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: var(--stage-yellow);
+  overflow-y: auto;
+}
+
+.results-box {
+  width: min(860px, 100%);
+  background: var(--olive);
+  color: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  box-shadow: 0 10px 26px rgba(60, 56, 20, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.place-badge {
+  background: var(--orange);
+  color: var(--purple-dark);
+  padding: 6px 20px;
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 900;
+  font-style: italic;
+  border-radius: 4px;
+}
+
+.record-note {
+  font-size: 13px;
+  color: #f8f4c8;
+  font-weight: 700;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+
+.standings {
+  background: #fff;
+  color: #222;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.standing-row {
+  display: grid;
+  grid-template-columns: 42px 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #ece8d4;
+  font-size: 14px;
+  font-weight: 700;
+}
+.standing-row:last-child { border-bottom: 0; }
+.standing-row.is-me { background: #fff6c8; }
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-card {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.stat-card small {
+  display: block;
+  font-size: 12px;
+  color: #e8e5c5;
+}
+.stat-card strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.missed-box {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 6px;
+  padding: 10px 12px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+.missed-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe28a;
+  margin-bottom: 6px;
+}
+.missed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.missed-chip {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.missed-chip b[lang="ar"] {
+  font-family: var(--font-ar);
+  font-size: 17px;
+  margin-right: 4px;
+}
+
+.results-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Mobile adaptation */
+@media (max-width: 720px) {
+  .page { padding: 6px; }
+  .stage-wrap {
+    aspect-ratio: auto;
+    height: min(82vh, 660px);
+    min-height: 480px;
+  }
+  .form-grid { grid-template-columns: 1fr; }
+  .lobby-top { flex-direction: column; }
+  .lobby-name { padding: 12px 16px; }
+  .lobby-bar { justify-content: space-between; padding: 10px 14px; }
+  .lobby-racers {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px 10px 10px;
+    gap: 6px;
+    align-content: center;
+  }
+  .racer-slot {
+    padding: 6px 4px;
+    gap: 4px;
+    max-height: none;
+  }
+  .racer-slot.is-player {
+    grid-column: 1 / -1;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .racer-slot:not(.is-player) canvas {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .racer-slot.is-player canvas {
+    width: 82px !important;
+    height: 82px !important;
+  }
+  .racer-label { font-size: 13px; }
+  .racer-slot.is-player .racer-label { font-size: 16px; }
+  .results-grid { grid-template-columns: 1fr; }
+  .btn-chevron { min-width: 148px; padding: 10px 24px; font-size: 18px; }
+  .prompt-dock { bottom: 3.5%; padding: 8px 14px; max-width: 88%; }
+  .hud-pill { font-size: 12px; padding: 4px 9px; }
+  .ball-btn .key-badge { display: none; }
+  .ball-btn[lang="ru"] { font-size: 13px; padding: 4px; }
+  .ball-btn[lang="ar"] { font-size: 20px; padding: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div>
+      <h1 class="brand-title">Прыжки по словам</h1>
+      <p class="brand-sub">Арабский язык · Аль-Арабийя Байна Ядайк (главы 1-8)</p>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true">Звук: вкл</button>
+      <button class="icon-btn" id="btn-fullscreen" type="button">На весь экран</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap" id="stage">
+    <!-- SCREEN 1: TITLE -->
+    <section class="screen active" id="screen-title" aria-label="Стартовый экран">
+      <canvas id="title-canvas"></canvas>
+      <div class="title-header">
+        <div class="ribbon">ПРЫЖКИ ПО СЛОВАМ</div>
+        <div class="title-subtitle">АРАБСКИЙ · БАЙНА ЯДАЙК (ГЛАВЫ 1-8)</div>
+      </div>
+      <div class="title-footer">
+        <button class="btn-chevron" id="btn-play" type="button">ИГРАТЬ</button>
+        <div class="title-note" id="dict-count">Загрузка словаря...</div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PLAYER & SETTINGS -->
+    <section class="screen" id="screen-setup" aria-label="Настройки игрока">
+      <div class="setup-card">
+        <h2>Имя и настройки</h2>
+        <p class="setup-hint">Выбери имя, главу «Байна Ядайк» и направление перевода.</p>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="input-name">Имя игрока</label>
+            <input id="input-name" type="text" maxlength="16" value="Мухаммад" autocomplete="off">
+          </div>
+          <div class="field full">
+            <label for="select-chapter">Глава учебника</label>
+            <select id="select-chapter"></select>
+          </div>
+          <div class="field">
+            <label for="select-dir">Направление</label>
+            <select id="select-dir">
+              <option value="ru-ar">Русский → Арабский</option>
+              <option value="ar-ru">Арабский → Русский</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="select-speed">Сложность (темп соперников)</label>
+            <select id="select-speed">
+              <option value="easy">Лёгкий (10-11 с)</option>
+              <option value="normal" selected>Обычный (7-8 с)</option>
+              <option value="fast">Сложный (4-5 с)</option>
+            </select>
+          </div>
+        </div>
+        <div class="setup-actions">
+          <button class="btn-dark" id="btn-setup-back" type="button">Назад</button>
+          <button class="btn-chevron" id="btn-next" type="button">ДАЛЕЕ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: READY ROOM -->
+    <section class="screen" id="screen-lobby" aria-label="Подготовка к гонке">
+      <div class="lobby-top">
+        <div class="lobby-name" id="lobby-title">Гонка: Мухаммад</div>
+        <div class="lobby-bar">
+          <div class="ready-counter">
+            <strong>5 / 5</strong>
+            <span>участники готовы</span>
+          </div>
+          <button class="btn-chevron" id="btn-start" type="button">СТАРТ</button>
+          <button class="btn-dark" id="btn-leave" type="button">НАЗАД</button>
+        </div>
+      </div>
+      <div class="lobby-racers" id="lobby-racers"></div>
+    </section>
+
+    <!-- SCREEN 4: LIVE RACE -->
+    <section class="screen" id="screen-race" aria-label="Гонка">
+      <canvas id="race-canvas"></canvas>
+      <div class="race-hud">
+        <div class="hud-group">
+          <span class="hud-pill" id="hud-lives" aria-label="Жизни">Жизни: <span class="lives-dots" id="lives-dots"></span></span>
+          <span class="hud-pill" id="hud-progress">0 / 15</span>
+          <span class="hud-pill" id="hud-time">0.0 с</span>
+          <span class="hud-pill" id="hud-streak">Серия: 0</span>
+        </div>
+        <div class="hud-group">
+          <button class="hud-btn" id="btn-quit-race" type="button">Выход</button>
+        </div>
+      </div>
+      <div class="ball-targets" id="ball-targets"></div>
+      <div class="prompt-dock" id="prompt-dock">
+        <span class="prompt-word" id="prompt-word"></span>
+        <button class="speak-btn" id="btn-speak" type="button" title="Озвучить слово" aria-label="Озвучить слово">▶</button>
+      </div>
+      <div class="countdown-overlay" id="countdown" hidden>
+        <div class="countdown-text" id="countdown-text">3</div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: RESULTS -->
+    <section class="screen" id="screen-results" aria-label="Результаты гонки">
+      <div class="results-box">
+        <div class="results-head">
+          <div class="place-badge" id="res-place">1-Е МЕСТО!</div>
+          <div class="record-note" id="res-record"></div>
+        </div>
+        <div class="results-grid">
+          <div class="standings" id="res-standings"></div>
+          <div class="stats-cards">
+            <div class="stat-card"><small>Время</small><strong id="stat-time">0.0 с</strong></div>
+            <div class="stat-card"><small>Точность</small><strong id="stat-acc">100%</strong></div>
+            <div class="stat-card"><small>Скорость</small><strong id="stat-wpm">0/мин</strong></div>
+            <div class="stat-card"><small>Лучшая серия</small><strong id="stat-streak">0</strong></div>
+          </div>
+        </div>
+        <div class="missed-box">
+          <div class="missed-title">Слова для повторения</div>
+          <div class="missed-list" id="res-missed"></div>
+        </div>
+        <div class="results-actions">
+          <button class="btn-dark" id="btn-to-setup" type="button">Настройки</button>
+          <button class="btn-chevron" id="btn-again" type="button">ЕЩЁ РАЗ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="words-bayna-yadayk.js"></script>
+<script>
+(() => {
+  // Fallback dictionary if external words-bayna-yadayk.js is unavailable
+  const FALLBACK_CHAPTERS = [
+    {
+      id: 1,
+      titleRu: "Глава 1. Приветствие и знакомство",
+      titleAr: "التَّحِيَّةُ وَالتَّعَارُفُ",
+      words: [
+        { ar: "اِسْمٌ", ru: "имя" },
+        { ar: "طَالِبٌ", ru: "ученик" },
+        { ar: "مُدَرِّسٌ", ru: "учитель" },
+        { ar: "صَدِيقٌ", ru: "друг" },
+        { ar: "أَخٌ", ru: "брат" },
+        { ar: "أُخْتٌ", ru: "сестра" },
+        { ar: "بَلَدٌ", ru: "страна" },
+        { ar: "طَبِيبٌ", ru: "врач" },
+        { ar: "مُهَنْدِسٌ", ru: "инженер" },
+        { ar: "بِخَيْرٍ", ru: "хорошо" },
+        { ar: "أَهْلًا", ru: "добро пожаловать" },
+        { ar: "مِنْ أَيْنَ", ru: "откуда" }
+      ]
+    }
+  ];
+
+  const CHAPTERS = (Array.isArray(window.BAYNA_YADAYK_CHAPTERS) && window.BAYNA_YADAYK_CHAPTERS.length)
+    ? window.BAYNA_YADAYK_CHAPTERS
+    : FALLBACK_CHAPTERS;
+
+  const TOTAL_ROWS = 15;
+  const MAX_LIVES = 3;
+  const BOT_MISTAKE_PROB = 0.175;
+  const COLORS = [
+    { id: "lilac", name: "Сиреневый", main: "#9b5de5", light: "#cea0ff", dark: "#6228a8", glow: "#eedcff" },
+    { id: "blue", name: "Синий", main: "#1275f5", light: "#5cb1ff", dark: "#0a48a8", glow: "#a8dcff" },
+    { id: "yellow", name: "Золотой", main: "#d1a800", light: "#ffe14d", dark: "#8c6d00", glow: "#fff3a6" },
+    { id: "red", name: "Красный", main: "#d92b1e", light: "#ff6d5e", dark: "#8f150d", glow: "#ffb8b0" },
+    { id: "orange", name: "Оранжевый", main: "#e67300", light: "#ffad42", dark: "#9e4800", glow: "#ffd699" },
+    { id: "teal", name: "Бирюзовый", main: "#0f9d95", light: "#4de3da", dark: "#086660", glow: "#a9f7f2" }
+  ];
+
+  const SHAPES = [
+    { id: "luntik", label: "Лунтик" },
+    { id: "lantern", label: "Фонарик" },
+    { id: "crystal", label: "Кристалл" },
+    { id: "cube", label: "Кубик" },
+    { id: "star", label: "Звезда" }
+  ];
+
+  const SPEED_CONFIG = {
+    easy: { minMs: 10000, maxMs: 11000 },
+    normal: { minMs: 7000, maxMs: 8000 },
+    fast: { minMs: 4000, maxMs: 5000 }
+  };
+
+  const HOP_DUR = 460;
+  const SCROLL_DUR = 280;
+
+  const state = {
+    screen: "title",
+    playerName: "Мухаммад",
+    chapterId: "all",
+    direction: "ru-ar",
+    speed: "normal",
+    playerColorIdx: 0,
+    playerShapeIdx: 0,
+    soundOn: true,
+    pool: [],
+    rows: [],
+    racers: [],
+    cameraRow: 0,
+    raceActive: false,
+    raceFinished: false,
+    startTime: 0,
+    elapsedMs: 0,
+    correctCount: 0,
+    attempts: 0,
+    streak: 0,
+    bestStreak: 0,
+    missedMap: new Map(),
+    particles: [],
+    wrongFlash: { col: -1, until: 0 },
+    ballBounce: { row: -1, col: -1, start: 0 },
+    hoverCol: -1,
+    rafId: 0,
+    raceSeq: 0,
+    countdownTimer: 0,
+    finishTimer: 0,
+    lastPlayerPos: { x: 0, y: 0, size: 0 }
+  };
+
+  function cancelRaceTimers() {
+    clearInterval(state.countdownTimer);
+    state.countdownTimer = 0;
+    clearTimeout(state.finishTimer);
+    state.finishTimer = 0;
+    cancelAnimationFrame(state.rafId);
+    state.rafId = 0;
+  }
+
+  const $ = id => document.getElementById(id);
+
+  // Non-musical subtle UI feedback sound (soft click/pop only, zero melodies)
+  let audioCtx = null;
+  function playTick(kind) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      if (kind === "hop") {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      } else if (kind === "wrong") {
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(125, now + 0.11);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else {
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } catch (_) {}
+  }
+
+  // Male voice audio playback (studio MP3 from audio/ar & audio/ru + male speechSynthesis fallback)
+  const voiceAudio = new Audio();
+  voiceAudio.preload = "auto";
+  let voiceUnlocked = false;
+  let voiceQueue = [];
+  let voicePlaying = false;
+  let voiceToken = 0;
+
+  function unlockAudio() {
+    if (voiceUnlocked) return;
+    voiceUnlocked = true;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (_) {}
+  }
+
+  function stopVoice() {
+    voiceToken++;
+    voiceQueue = [];
+    voicePlaying = false;
+    try { voiceAudio.pause(); voiceAudio.currentTime = 0; } catch (_) {}
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+  }
+
+  function pickMaleVoice(langPrefix) {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const matching = voices.filter(v => (v.lang || "").toLowerCase().startsWith(langPrefix));
+    if (!matching.length) return null;
+    const maleHints = [/\bhamed\b/, /\bmaged\b/, /\btarik\b/, /\bnaayf\b/, /\bdmitry\b/, /\bpavel\b/, /\byuri\b/, /\bmaxim\b/, /\bmale\b/, /муж/];
+    const male = matching.find(v => {
+      const n = (v.name || "").toLowerCase();
+      return !/\bfemale\b/.test(n) && maleHints.some(rx => rx.test(n));
+    });
+    return male || matching[0];
+  }
+
+  function speakFallbackTTS(text, lang, token, onDone) {
+    if (!("speechSynthesis" in window) || token !== voiceToken) { onDone(); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const clean = lang === "ru" ? text.replace(/\s*\([^)]*\)/g, "").trim() : text;
+      const utt = new SpeechSynthesisUtterance(clean);
+      utt.lang = lang === "ar" ? "ar-SA" : "ru-RU";
+      const mv = pickMaleVoice(lang);
+      if (mv) utt.voice = mv;
+      utt.rate = 0.92;
+      utt.pitch = 0.9;
+      utt.onend = () => onDone();
+      utt.onerror = () => onDone();
+      window.speechSynthesis.speak(utt);
+    } catch (_) {
+      onDone();
+    }
+  }
+
+  function playNextVoice() {
+    if (voicePlaying || !voiceQueue.length || !state.soundOn) return;
+    const item = voiceQueue.shift();
+    const myToken = voiceToken;
+    voicePlaying = true;
+
+    let settled = false;
+    let fellBack = false;
+
+    const finishItem = () => {
+      if (settled || myToken !== voiceToken) return;
+      settled = true;
+      voicePlaying = false;
+      setTimeout(playNextVoice, 90);
+    };
+
+    const triggerFallback = () => {
+      if (fellBack || settled || myToken !== voiceToken) return;
+      fellBack = true;
+      speakFallbackTTS(text, item.lang, myToken, finishItem);
+    };
+
+    const text = item.lang === "ar" ? item.word.ar : item.word.ru;
+    if (item.word && item.word.id) {
+      const src = `audio/${item.lang}/${item.word.id}.mp3`;
+      voiceAudio.onended = finishItem;
+      voiceAudio.onerror = triggerFallback;
+      voiceAudio.src = src;
+      const p = voiceAudio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(triggerFallback);
+      }
+    } else {
+      triggerFallback();
+    }
+  }
+
+  function enqueueVoice(wordObj, lang, replace = false) {
+    if (!state.soundOn || !wordObj) return;
+    if (replace) {
+      stopVoice();
+    }
+    voiceQueue.push({ word: wordObj, lang });
+    playNextVoice();
+  }
+
+  function speakPrompt() {
+    const row = state.rows[state.racers[0]?.row];
+    if (!row) return;
+    const lang = state.direction === "ar-ru" ? "ar" : "ru";
+    enqueueVoice(row.target, lang, true);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getSelectedWords() {
+    if (state.chapterId === "all") {
+      return CHAPTERS.flatMap(ch => ch.words);
+    }
+    const ch = CHAPTERS.find(c => String(c.id) === String(state.chapterId));
+    return ch ? ch.words.slice() : CHAPTERS[0].words.slice();
+  }
+
+  // ---- Drawing helpers (100% inanimate characters + Kitten Hop textured yarn balls) ----
+
+  function drawYarnBall(ctx, x, y, r, baseColor, lightColor, darkColor, wobbleOffset = 0, isHighlighted = false, isWrong = false) {
+    ctx.save();
+    // Cast oval shadow on butter-yellow floor
+    ctx.fillStyle = "rgba(155, 148, 72, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.24, y + r * 0.86, r * 1.05, r * 0.27, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bx = x + wobbleOffset;
+
+    // Yarn tail sticking out top-left (signature Kitten Hop detail)
+    ctx.strokeStyle = baseColor;
+    ctx.lineWidth = Math.max(2.5, r * 0.09);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bx - r * 0.72, y - r * 0.45);
+    ctx.quadraticCurveTo(bx - r * 1.08, y - r * 0.52, bx - r * 1.18, y - r * 0.74);
+    ctx.stroke();
+
+    // Main sphere gradient
+    const grad = ctx.createRadialGradient(bx - r * 0.28, y - r * 0.3, r * 0.12, bx, y, r);
+    if (isWrong) {
+      grad.addColorStop(0, "#ff6f61");
+      grad.addColorStop(0.7, "#c62828");
+      grad.addColorStop(1, "#7a1111");
+    } else {
+      grad.addColorStop(0, lightColor);
+      grad.addColorStop(0.55, baseColor);
+      grad.addColorStop(1, darkColor);
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(bx, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Clip to sphere for yarn-thread bands (matches Kitten Hop texture)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(bx, y, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.strokeStyle = isWrong ? "rgba(255,210,200,0.35)" : "rgba(240, 195, 255, 0.34)";
+    ctx.lineWidth = Math.max(1.5, r * 0.045);
+    ctx.setLineDash([r * 0.08, r * 0.06]);
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(bx, y + i * r * 0.34, r * 1.15, r * 0.24, -0.08, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Subtle fuzzy rim dots
+    ctx.fillStyle = isWrong ? "rgba(255,130,120,0.65)" : "rgba(182, 84, 224, 0.65)";
+    const dots = 24;
+    for (let i = 0; i < dots; i++) {
+      const a = (i / dots) * Math.PI * 2;
+      const dx = bx + Math.cos(a) * (r + 1);
+      const dy = y + Math.sin(a) * (r + 1);
+      ctx.fillRect(dx - 1, dy - 1, 2.2, 2.2);
+    }
+
+    if (isHighlighted) {
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = Math.max(3, r * 0.07);
+      ctx.beginPath();
+      ctx.arc(bx, y, r + 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // Strictly inanimate geometric characters (zero eyes, zero faces, zero living beings)
+  function drawInanimateFigure(ctx, x, y, size, color, shapeId, squashX = 1, squashY = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(squashX, squashY);
+
+    // Local ground shadow
+    ctx.fillStyle = "rgba(35, 10, 50, 0.26)";
+    ctx.beginPath();
+    ctx.ellipse(0, size * 0.05, size * 0.42, size * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (shapeId === "luntik") {
+      // Strictly inanimate Luntik-inspired rounded geometric game piece (zero eyes, zero face, zero limbs)
+      const grad = ctx.createRadialGradient(-size * 0.14, -size * 0.62, size * 0.08, 0, -size * 0.45, size * 0.56);
+      grad.addColorStop(0, color.light);
+      grad.addColorStop(0.58, color.main);
+      grad.addColorStop(1, color.dark);
+
+      // 4 symmetrical soft decorative top-side petals (abstract silhouette)
+      const petals = [
+        { x: -size * 0.30, y: -size * 0.80, rx: size * 0.15, ry: size * 0.09, rot: -0.55 },
+        { x:  size * 0.30, y: -size * 0.80, rx: size * 0.15, ry: size * 0.09, rot:  0.55 },
+        { x: -size * 0.38, y: -size * 0.62, rx: size * 0.13, ry: size * 0.075, rot: -0.22 },
+        { x:  size * 0.38, y: -size * 0.62, rx: size * 0.13, ry: size * 0.075, rot:  0.22 }
+      ];
+      ctx.fillStyle = color.main;
+      ctx.strokeStyle = color.dark;
+      ctx.lineWidth = Math.max(1.5, size * 0.035);
+      for (const pt of petals) {
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pt.rx, pt.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Main smooth rounded pear/capsule body
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.90);
+      ctx.bezierCurveTo(size * 0.36, -size * 0.90, size * 0.42, -size * 0.48, size * 0.36, -size * 0.18);
+      ctx.bezierCurveTo(size * 0.31, -size * 0.02, -size * 0.31, -size * 0.02, -size * 0.36, -size * 0.18);
+      ctx.bezierCurveTo(-size * 0.42, -size * 0.48, -size * 0.36, -size * 0.90, 0, -size * 0.90);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = color.dark;
+      ctx.lineWidth = Math.max(1.5, size * 0.035);
+      ctx.stroke();
+
+      // Soft geometric light oval ornament in center (no face)
+      ctx.fillStyle = color.glow;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.ellipse(0, -size * 0.34, size * 0.18, size * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top glossy specular highlight
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.11, -size * 0.72, size * 0.10, size * 0.055, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if (shapeId === "lantern") {
+      // Geometric Arabic Lantern (Фанус) - strictly inanimate
+      // Top ring
+      ctx.strokeStyle = color.dark;
+      ctx.lineWidth = Math.max(2, size * 0.06);
+      ctx.beginPath();
+      ctx.arc(0, -size * 0.96, size * 0.1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Dome cap
+      ctx.fillStyle = color.dark;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.28, -size * 0.68);
+      ctx.quadraticCurveTo(0, -size * 0.96, size * 0.28, -size * 0.68);
+      ctx.closePath();
+      ctx.fill();
+
+      // Main lantern body (hexagonal silhouette)
+      const grad = ctx.createLinearGradient(-size * 0.34, -size * 0.65, size * 0.34, -size * 0.12);
+      grad.addColorStop(0, color.light);
+      grad.addColorStop(0.5, color.main);
+      grad.addColorStop(1, color.dark);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.32, -size * 0.68);
+      ctx.lineTo(size * 0.32, -size * 0.68);
+      ctx.lineTo(size * 0.26, -size * 0.14);
+      ctx.lineTo(-size * 0.26, -size * 0.14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing inner glass arch (pure geometric light)
+      ctx.fillStyle = color.glow;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.14, -size * 0.22);
+      ctx.lineTo(-size * 0.14, -size * 0.5);
+      ctx.quadraticCurveTo(0, -size * 0.63, size * 0.14, -size * 0.5);
+      ctx.lineTo(size * 0.14, -size * 0.22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Base pedestal
+      ctx.fillStyle = color.dark;
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.34, -size * 0.16, size * 0.68, size * 0.15, size * 0.05);
+      ctx.fill();
+    } else if (shapeId === "crystal") {
+      // Faceted glowing geometric crystal
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 1.0);
+      ctx.lineTo(size * 0.38, -size * 0.54);
+      ctx.lineTo(size * 0.24, -size * 0.04);
+      ctx.lineTo(-size * 0.24, -size * 0.04);
+      ctx.lineTo(-size * 0.38, -size * 0.54);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(-size * 0.35, -size, size * 0.35, 0);
+      grad.addColorStop(0, color.light);
+      grad.addColorStop(0.55, color.main);
+      grad.addColorStop(1, color.dark);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = color.dark;
+      ctx.lineWidth = Math.max(1.5, size * 0.04);
+      ctx.stroke();
+
+      // Inner bright facet
+      ctx.fillStyle = color.glow;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.92);
+      ctx.lineTo(size * 0.15, -size * 0.52);
+      ctx.lineTo(0, -size * 0.22);
+      ctx.lineTo(-size * 0.15, -size * 0.52);
+      ctx.closePath();
+      ctx.fill();
+    } else if (shapeId === "cube") {
+      // Glossy 3D isometric cube
+      const s = size * 0.4;
+      const cy = -size * 0.46;
+      // Top face
+      ctx.fillStyle = color.light;
+      ctx.beginPath();
+      ctx.moveTo(0, cy - s * 1.05);
+      ctx.lineTo(s, cy - s * 0.5);
+      ctx.lineTo(0, cy + s * 0.05);
+      ctx.lineTo(-s, cy - s * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      // Left face
+      ctx.fillStyle = color.main;
+      ctx.beginPath();
+      ctx.moveTo(-s, cy - s * 0.5);
+      ctx.lineTo(0, cy + s * 0.05);
+      ctx.lineTo(0, cy + s * 1.05);
+      ctx.lineTo(-s, cy + s * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      // Right face
+      ctx.fillStyle = color.dark;
+      ctx.beginPath();
+      ctx.moveTo(s, cy - s * 0.5);
+      ctx.lineTo(0, cy + s * 0.05);
+      ctx.lineTo(0, cy + s * 1.05);
+      ctx.lineTo(s, cy + s * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      // Specular diamond on top
+      ctx.fillStyle = color.glow;
+      ctx.beginPath();
+      ctx.moveTo(0, cy - s * 0.78);
+      ctx.lineTo(s * 0.45, cy - s * 0.5);
+      ctx.lineTo(0, cy - s * 0.22);
+      ctx.lineTo(-s * 0.45, cy - s * 0.5);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // 8-pointed geometric star (Rub el Hizb octagram)
+      const cy = -size * 0.5;
+      const rOuter = size * 0.44;
+      const rInner = size * 0.27;
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8 - Math.PI / 2;
+        const rad = i % 2 === 0 ? rOuter : rInner;
+        const px = Math.cos(a) * rad;
+        const py = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      const grad = ctx.createRadialGradient(-size * 0.1, cy - size * 0.12, size * 0.05, 0, cy, rOuter);
+      grad.addColorStop(0, color.glow);
+      grad.addColorStop(0.45, color.light);
+      grad.addColorStop(0.8, color.main);
+      grad.addColorStop(1, color.dark);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = color.dark;
+      ctx.lineWidth = Math.max(1.5, size * 0.04);
+      ctx.stroke();
+
+      // Center circle ornament
+      ctx.fillStyle = color.glow;
+      ctx.beginPath();
+      ctx.arc(0, cy, size * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // ---- Screen switching ----
+  function showScreen(name) {
+    state.screen = name;
+    document.querySelectorAll(".screen").forEach(el => {
+      el.classList.toggle("active", el.id === "screen-" + name);
+    });
+    if (name === "title") renderTitleCanvas();
+    if (name === "lobby") renderLobby();
+  }
+
+  // ---- Screen 1: Title Canvas (4 inanimate characters on 4 colored yarn balls) ----
+  function renderTitleCanvas() {
+    const canvas = $("title-canvas");
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    // Lavender sky top + arched yellow floor bottom (1-to-1 with Kitten Hop title screen)
+    ctx.fillStyle = "#dfc9e8";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#fdf89b";
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.54);
+    ctx.quadraticCurveTo(w * 0.5, h * 0.42, w, h * 0.56);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    const showcase = [
+      { x: 0.19, y: 0.74, r: 0.095, ball: ["#7e1ba8", "#b14ce0", "#4d0b6d"], color: COLORS[0], shape: "luntik" },
+      { x: 0.39, y: 0.65, r: 0.068, ball: ["#b88424", "#e3b24f", "#7a5310"], color: COLORS[4], shape: "crystal" },
+      { x: 0.59, y: 0.62, r: 0.056, ball: ["#128f9b", "#45cfd9", "#0a575e"], color: COLORS[5], shape: "star" },
+      { x: 0.77, y: 0.72, r: 0.088, ball: ["#1d58c4", "#5494ff", "#0e317a"], color: COLORS[1], shape: "cube" }
+    ];
+
+    const baseScale = Math.min(w, h * 1.6);
+    for (const item of showcase) {
+      const cx = w * item.x;
+      const cy = h * item.y;
+      const rad = baseScale * item.r;
+      drawYarnBall(ctx, cx, cy, rad, item.ball[0], item.ball[1], item.ball[2]);
+      drawInanimateFigure(ctx, cx, cy - rad * 0.62, rad * 1.55, item.color, item.shape);
+    }
+  }
+
+  // ---- Screen 3: Lobby (4 racers, click to customize color & shape) ----
+  function createMiniFigureCanvas(color, shapeId, size = 128) {
+    const c = document.createElement("canvas");
+    const dpr = window.devicePixelRatio || 1;
+    c.width = size * dpr;
+    c.height = size * dpr;
+    c.style.width = size + "px";
+    c.style.height = size + "px";
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawInanimateFigure(ctx, size / 2, size * 0.88, size * 0.78, color, shapeId);
+    return c;
+  }
+
+  function getBotVisuals() {
+    const used = new Set([state.playerColorIdx]);
+    const bots = [];
+    const botNames = ["Соперник 2", "Соперник 3", "Соперник 4", "Соперник 5"];
+    const preferredColors = [1, 2, 3, 4, 5, 0];
+    let bIdx = 0;
+    for (const cIdx of preferredColors) {
+      if (used.has(cIdx)) continue;
+      used.add(cIdx);
+      bots.push({
+        name: botNames[bIdx],
+        color: COLORS[cIdx],
+        shape: SHAPES[(state.playerShapeIdx + bIdx + 1) % SHAPES.length].id
+      });
+      bIdx++;
+      if (bots.length === 4) break;
+    }
+    return bots;
+  }
+
+  function renderLobby() {
+    $("lobby-title").textContent = "Гонка: " + state.playerName;
+    const container = $("lobby-racers");
+    container.replaceChildren();
+
+    const playerColor = COLORS[state.playerColorIdx];
+    const playerShape = SHAPES[state.playerShapeIdx];
+
+    // Player slot
+    const pSlot = document.createElement("div");
+    pSlot.className = "racer-slot is-player";
+
+    const pBtn = document.createElement("button");
+    pBtn.type = "button";
+    pBtn.className = "racer-preview-btn";
+    pBtn.title = "Нажми, чтобы сменить цвет";
+    pBtn.append(createMiniFigureCanvas(playerColor, playerShape.id, 132));
+    pBtn.onclick = () => {
+      state.playerColorIdx = (state.playerColorIdx + 1) % COLORS.length;
+      playTick("ui");
+      renderLobby();
+    };
+
+    const pName = document.createElement("div");
+    pName.className = "racer-label";
+    pName.textContent = state.playerName;
+
+    const pTip = document.createElement("div");
+    pTip.className = "racer-tip";
+    pTip.textContent = "Нажми на фигуру · " + playerColor.name;
+
+    const pills = document.createElement("div");
+    pills.className = "shape-pills";
+    SHAPES.forEach((sh, idx) => {
+      const sp = document.createElement("button");
+      sp.type = "button";
+      sp.className = "shape-pill" + (idx === state.playerShapeIdx ? " active" : "");
+      sp.textContent = sh.label;
+      sp.onclick = () => {
+        state.playerShapeIdx = idx;
+        playTick("ui");
+        renderLobby();
+      };
+      pills.append(sp);
+    });
+
+    pSlot.append(pBtn, pName, pTip, pills);
+    container.append(pSlot);
+
+    // 3 Computer bots
+    for (const bot of getBotVisuals()) {
+      const slot = document.createElement("div");
+      slot.className = "racer-slot";
+      slot.append(createMiniFigureCanvas(bot.color, bot.shape, 118));
+      const lbl = document.createElement("div");
+      lbl.className = "racer-label";
+      lbl.textContent = bot.name;
+      slot.append(lbl);
+      container.append(slot);
+    }
+  }
+
+  // ---- Screen 4: Live 2.5D Perspective Race (1-to-1 with Kitten Hop) ----
+  function buildRaceRows() {
+    const pool = getSelectedWords();
+    state.pool = pool;
+    const rows = [];
+    let bag = shuffle(pool);
+
+    for (let r = 0; r < TOTAL_ROWS; r++) {
+      if (bag.length === 0) bag = shuffle(pool);
+      const target = bag.pop();
+
+      // Pick 3 distinct distractors (unique in both Arabic and Russian)
+      const distractors = [];
+      const seenAr = new Set([target.ar]);
+      const seenRu = new Set([target.ru]);
+      for (const cand of shuffle(pool)) {
+        if (seenAr.has(cand.ar) || seenRu.has(cand.ru)) continue;
+        seenAr.add(cand.ar);
+        seenRu.add(cand.ru);
+        distractors.push(cand);
+        if (distractors.length === 3) break;
+      }
+
+      const choices = shuffle([target, ...distractors]);
+      const correctCol = choices.indexOf(target);
+      rows.push({ target, choices, correctCol });
+    }
+    state.rows = rows;
+  }
+
+  function startRace() {
+    unlockAudio();
+    stopVoice();
+    cancelRaceTimers();
+    const mySeq = ++state.raceSeq;
+    buildRaceRows();
+    const bots = getBotVisuals();
+    const spd = SPEED_CONFIG[state.speed];
+
+    state.racers = [
+      {
+        id: "player",
+        name: state.playerName,
+        isPlayer: true,
+        color: COLORS[state.playerColorIdx],
+        shape: SHAPES[state.playerShapeIdx].id,
+        row: 0,
+        col: 1, // visual lane index (0..3)
+        fromRow: 0,
+        fromCol: 1,
+        hopStart: 0,
+        hopDur: HOP_DUR,
+        scrollStart: 0,
+        scrollDur: SCROLL_DUR,
+        landedTriggered: true,
+        targetsPending: false,
+        lives: MAX_LIVES,
+        eliminated: false,
+        eliminatedAt: 0,
+        stumbleUntil: 0,
+        finishMs: null
+      },
+      ...bots.map((b, i) => ({
+        id: "bot-" + i,
+        name: b.name,
+        isPlayer: false,
+        color: b.color,
+        shape: b.shape,
+        row: 0,
+        col: i % 4,
+        fromRow: 0,
+        fromCol: i % 4,
+        hopStart: 0,
+        hopDur: HOP_DUR,
+        nextHopAt: 0,
+        minMs: spd.minMs + i * ((spd.maxMs - spd.minMs) * 0.08),
+        maxMs: spd.maxMs - (3 - i) * ((spd.maxMs - spd.minMs) * 0.08),
+        lives: MAX_LIVES,
+        eliminated: false,
+        eliminatedAt: 0,
+        stumbleUntil: 0,
+        finishMs: null
+      }))
+    ];
+
+    state.cameraRow = 0;
+    state.raceActive = false;
+    state.raceFinished = false;
+    state.elapsedMs = 0;
+    state.correctCount = 0;
+    state.attempts = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.missedMap = new Map();
+    state.particles = [];
+    state.wrongFlash = { col: -1, until: 0 };
+    state.hoverCol = -1;
+
+    showScreen("race");
+    $("ball-targets").style.visibility = "visible";
+    updatePromptAndTargets();
+    updateHud();
+
+    // Quick 3-2-1 countdown
+    const cd = $("countdown");
+    const cdText = $("countdown-text");
+    cd.hidden = false;
+    const steps = ["3", "2", "1", "ВПЕРЁД!"];
+    let idx = 0;
+    cdText.textContent = steps[0];
+    playTick("ui");
+
+    state.countdownTimer = setInterval(() => {
+      if (state.screen !== "race" || state.raceSeq !== mySeq) {
+        clearInterval(state.countdownTimer);
+        state.countdownTimer = 0;
+        return;
+      }
+      idx++;
+      if (idx < steps.length) {
+        cdText.textContent = steps[idx];
+        playTick(idx === steps.length - 1 ? "hop" : "ui");
+      } else {
+        clearInterval(state.countdownTimer);
+        state.countdownTimer = 0;
+        cd.hidden = true;
+        beginLiveClock();
+      }
+    }, 420);
+
+    state.rafId = requestAnimationFrame(raceLoop);
+  }
+
+  function beginLiveClock() {
+    const now = performance.now();
+    state.raceActive = true;
+    state.startTime = now;
+    for (const r of state.racers) {
+      if (!r.isPlayer) {
+        r.nextHopAt = now + r.minMs + Math.random() * (r.maxMs - r.minMs);
+      }
+    }
+    // Automatically pronounce the first target word
+    speakPrompt();
+  }
+
+  function spawnSparkles(x, y, colorHex) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + Math.random() * 0.3;
+      const spd = 1.6 + Math.random() * 2.8;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 1.5,
+        life: 1,
+        color: i % 2 === 0 ? colorHex : "#ffe066",
+        size: 3 + Math.random() * 3.5
+      });
+    }
+  }
+
+  // Perspective projection matching Kitten Hop's camera geometry
+  function projectRow(dz, w, h) {
+    // dz = 0 -> bottom current oval platform
+    // dz = 1 -> front active row of 4 yarn balls (large, ~44% from top)
+    // dz = 2 -> second row ahead (~17% from top)
+    // dz = 3 -> far row (~3% from top)
+    const scale = 1 / (1 + dz * 0.42);
+    const yNorm = 0.85 - (1 - Math.pow(0.56, dz)) * 0.94;
+    const y = h * yNorm;
+    const ballR = (w < 540 ? w * 0.112 : Math.min(w, h * 1.65) * 0.088) * scale;
+    const span = w * (w < 540 ? 0.78 : 0.74) * (0.98 / (1 + Math.max(0, dz - 1) * 0.28));
+    const xs = [0, 1, 2, 3].map(c => w * 0.5 + (c - 1.5) * (span / 3));
+    return { y, ballR, scale, xs };
+  }
+
+  function updatePromptAndTargets() {
+    const player = state.racers[0];
+    const targetsEl = $("ball-targets");
+    const promptWord = $("prompt-word");
+
+    if (!player || player.row >= TOTAL_ROWS) {
+      targetsEl.replaceChildren();
+      promptWord.textContent = "ФИНИШ!";
+      promptWord.lang = "ru";
+      return;
+    }
+
+    const rowData = state.rows[player.row];
+    const askAr = state.direction === "ar-ru";
+    promptWord.lang = askAr ? "ar" : "ru";
+    promptWord.textContent = askAr ? rowData.target.ar : rowData.target.ru;
+
+    targetsEl.replaceChildren();
+    const ansLang = askAr ? "ru" : "ar";
+    rowData.choices.forEach((choice, colIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ball-btn";
+      btn.lang = ansLang;
+      btn.dataset.col = String(colIdx);
+      btn.textContent = askAr ? choice.ru : choice.ar;
+
+      const badge = document.createElement("span");
+      badge.className = "key-badge";
+      badge.textContent = String(colIdx + 1);
+      btn.append(badge);
+
+      btn.onmouseenter = () => { state.hoverCol = colIdx; };
+      btn.onmouseleave = () => { if (state.hoverCol === colIdx) state.hoverCol = -1; };
+      btn.onclick = () => handleChoice(colIdx);
+      targetsEl.append(btn);
+    });
+
+    syncTargetButtonPositions();
+  }
+
+  function syncTargetButtonPositions() {
+    const canvas = $("race-canvas");
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const player = state.racers[0];
+    if (!player || player.row >= TOTAL_ROWS) return;
+
+    const dz = (player.row + 1) - state.cameraRow;
+    const proj = projectRow(dz, rect.width, rect.height);
+    const buttons = $("ball-targets").children;
+    for (let i = 0; i < buttons.length; i++) {
+      const b = buttons[i];
+      b.style.left = proj.xs[i] + "px";
+      b.style.top = proj.y + "px";
+      b.style.width = (proj.ballR * 1.95) + "px";
+      b.style.height = (proj.ballR * 1.95) + "px";
+    }
+  }
+
+  function handleChoice(colIdx) {
+    if (!state.raceActive || state.raceFinished) return;
+    const player = state.racers[0];
+    if (player.row >= TOTAL_ROWS) return;
+
+    const now = performance.now();
+    if (player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur)) return;
+    const rowData = state.rows[player.row];
+    state.attempts++;
+
+    if (colIdx === rowData.correctCol) {
+      state.correctCount++;
+      state.streak++;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+      player.fromRow = player.row;
+      player.fromCol = player.col;
+      player.row++;
+      player.col = colIdx;
+      player.hopStart = now;
+      player.scrollStart = now + player.hopDur;
+      player.landedTriggered = false;
+      player.targetsPending = player.row < TOTAL_ROWS;
+      $("ball-targets").style.visibility = "hidden";
+
+      playTick("hop");
+
+      if (player.row >= TOTAL_ROWS) {
+        player.finishMs = now - state.startTime;
+        finishRace();
+      }
+    } else {
+      state.streak = 0;
+      player.lives = Math.max(0, player.lives - 1);
+      player.stumbleUntil = now + 380;
+      state.wrongFlash = { col: colIdx, until: now + 320 };
+      state.missedMap.set(rowData.target.ar, rowData.target);
+      playTick("wrong");
+      if (player.lives <= 0) {
+        player.eliminated = true;
+        player.eliminatedAt = now;
+        $("ball-targets").style.visibility = "hidden";
+        finishRace(true);
+      }
+    }
+    updateHud();
+  }
+
+  function updateHud() {
+    const player = state.racers[0];
+    $("hud-progress").textContent = (player ? player.row : 0) + " / " + TOTAL_ROWS;
+    $("hud-time").textContent = (state.elapsedMs / 1000).toFixed(1) + " с";
+    $("hud-streak").textContent = "Серия: " + state.streak;
+
+    const dots = $("lives-dots");
+    const lives = player ? player.lives : MAX_LIVES;
+    if (dots.children.length !== MAX_LIVES) {
+      dots.replaceChildren();
+      for (let i = 0; i < MAX_LIVES; i++) {
+        const d = document.createElement("span");
+        d.className = "life-dot";
+        dots.append(d);
+      }
+    }
+    for (let i = 0; i < MAX_LIVES; i++) {
+      dots.children[i].classList.toggle("lost", i >= lives);
+    }
+  }
+
+  function finishRace(playerLost = false) {
+    if (playerLost) stopVoice();
+    state.raceFinished = true;
+    state.raceActive = false;
+    const elapsed = performance.now() - state.startTime;
+    state.elapsedMs = elapsed;
+
+    // Simulate remaining steps for active bots so ~half naturally finish and ~half fall on 3 errors
+    for (const r of state.racers) {
+      if (r.isPlayer || r.eliminated || r.finishMs != null) continue;
+      let simRow = r.row;
+      let simLives = r.lives;
+      let simTime = elapsed;
+      const avg = ((r.minMs || 7000) + (r.maxMs || 8000)) / 2;
+      while (simRow < TOTAL_ROWS && simLives > 0) {
+        simTime += avg;
+        if (Math.random() < BOT_MISTAKE_PROB) {
+          simLives--;
+        } else {
+          simRow++;
+        }
+      }
+      if (simLives <= 0) {
+        r.eliminated = true;
+        r.lives = 0;
+        r.row = simRow;
+      } else {
+        r.finishMs = simTime;
+      }
+    }
+
+    const mySeq = state.raceSeq;
+    clearTimeout(state.finishTimer);
+    state.finishTimer = setTimeout(() => {
+      state.finishTimer = 0;
+      if (state.screen === "race" && state.raceSeq === mySeq) showResults();
+    }, playerLost ? 650 : (HOP_DUR + SCROLL_DUR + 240));
+  }
+
+  function showResults() {
+    cancelAnimationFrame(state.rafId);
+    const player = state.racers[0];
+    const sorted = state.racers.slice().sort((a, b) => {
+      if (a.eliminated !== b.eliminated) return a.eliminated ? 1 : -1;
+      if (!a.eliminated && !b.eliminated) return a.finishMs - b.finishMs;
+      return b.row - a.row;
+    });
+    const myRank = sorted.findIndex(r => r.isPlayer) + 1;
+    const mySec = ((player.finishMs != null ? player.finishMs : state.elapsedMs) / 1000);
+    const acc = state.attempts ? Math.round((state.correctCount / state.attempts) * 100) : 100;
+    const wpm = mySec > 0 ? Math.round((state.correctCount / mySec) * 60) : 0;
+
+    if (player.eliminated) {
+      $("res-place").textContent = "ПОРАЖЕНИЕ (3 ОШИБКИ)";
+    } else {
+      $("res-place").textContent = myRank + "-Е МЕСТО" + (myRank === 1 ? "!" : "");
+    }
+    $("stat-time").textContent = mySec.toFixed(2) + " с";
+    $("stat-acc").textContent = acc + "%";
+    $("stat-wpm").textContent = wpm + "/мин";
+    $("stat-streak").textContent = String(state.bestStreak);
+
+    // Save local best time safely (only on successful finish)
+    const key = "bayna_hop_best_" + state.chapterId + "_" + state.direction;
+    try {
+      let best = Number(localStorage.getItem(key) || "0");
+      if (!player.eliminated && (!best || mySec < best)) {
+        best = mySec;
+        localStorage.setItem(key, best.toFixed(2));
+        $("res-record").textContent = "Новый личный рекорд: " + best.toFixed(2) + " с";
+      } else if (best) {
+        $("res-record").textContent = "Личный рекорд: " + best.toFixed(2) + " с";
+      } else {
+        $("res-record").textContent = "Пройдено: " + player.row + " из " + TOTAL_ROWS;
+      }
+    } catch (_) {
+      $("res-record").textContent = "Время заезда: " + mySec.toFixed(2) + " с";
+    }
+
+    // Standings table
+    const standings = $("res-standings");
+    standings.replaceChildren();
+    sorted.forEach((r, idx) => {
+      const row = document.createElement("div");
+      row.className = "standing-row" + (r.isPlayer ? " is-me" : "");
+
+      const pos = document.createElement("span");
+      pos.textContent = r.eliminated ? "✕" : ("#" + (idx + 1));
+
+      const icon = createMiniFigureCanvas(r.color, r.shape, 28);
+
+      const name = document.createElement("span");
+      name.textContent = r.name;
+
+      const tm = document.createElement("span");
+      tm.textContent = r.eliminated ? `Выбыл (${r.row}/${TOTAL_ROWS})` : ((r.finishMs / 1000).toFixed(2) + " с");
+
+      row.append(pos, icon, name, tm);
+      standings.append(row);
+    });
+
+    // Missed words review
+    const missedEl = $("res-missed");
+    missedEl.replaceChildren();
+    if (state.missedMap.size === 0) {
+      const ok = document.createElement("span");
+      ok.className = "missed-chip";
+      ok.textContent = "Без ошибок — отличный заезд!";
+      missedEl.append(ok);
+    } else {
+      for (const w of state.missedMap.values()) {
+        const chip = document.createElement("span");
+        chip.className = "missed-chip";
+        const ar = document.createElement("b");
+        ar.lang = "ar";
+        ar.textContent = w.ar;
+        chip.append(ar, document.createTextNode(" — " + w.ru));
+        missedEl.append(chip);
+      }
+    }
+
+    showScreen("results");
+  }
+
+  function raceLoop(now) {
+    if (state.screen !== "race") return;
+
+    const player = state.racers[0];
+    if (state.raceActive) {
+      state.elapsedMs = now - state.startTime;
+      updateHud();
+
+      // Advance computer bots (each bot has 3 lives and ~17.5% mistake rate so ~half finish)
+      for (const r of state.racers) {
+        if (r.isPlayer || r.eliminated || r.row >= TOTAL_ROWS) continue;
+        if (now >= r.nextHopAt) {
+          if (Math.random() < BOT_MISTAKE_PROB) {
+            r.lives = Math.max(0, r.lives - 1);
+            r.stumbleUntil = now + 450;
+            if (r.lives <= 0) {
+              r.eliminated = true;
+              r.eliminatedAt = now;
+            } else {
+              r.nextHopAt = now + r.minMs + Math.random() * (r.maxMs - r.minMs);
+            }
+          } else {
+            r.fromRow = r.row;
+            r.fromCol = r.col;
+            const targetRowData = state.rows[r.row];
+            r.row++;
+            r.col = targetRowData ? targetRowData.correctCol : Math.floor(Math.random() * 4);
+            r.hopStart = now;
+            if (r.row >= TOTAL_ROWS) {
+              r.finishMs = now - state.startTime;
+            } else {
+              r.nextHopAt = now + r.minMs + Math.random() * (r.maxMs - r.minMs);
+            }
+          }
+        }
+      }
+    }
+
+    // Two-phase Kitten Hop camera:
+    // Phase 1 (0..hopDur): camera STAYS on player.fromRow so the full leap onto the yarn ball is clearly visible!
+    // Phase 2 (hopDur..hopDur+scrollDur): camera glides smoothly forward to player.row.
+    if (player.hopStart) {
+      const elapsed = now - player.hopStart;
+      if (elapsed < player.hopDur) {
+        state.cameraRow = player.fromRow;
+      } else {
+        if (!player.landedTriggered) {
+          player.landedTriggered = true;
+          state.ballBounce = { row: player.row, col: player.col, start: now };
+          const rect = $("race-canvas").getBoundingClientRect();
+          const proj = projectRow(1, rect.width, rect.height);
+          spawnSparkles(proj.xs[player.col], proj.y - proj.ballR * 0.45, player.color.light);
+          // Pronounce the guessed word on landing (male voice)
+          const landedRow = state.rows[player.row - 1];
+          if (landedRow) {
+            const answerLang = state.direction === "ar-ru" ? "ru" : "ar";
+            enqueueVoice(landedRow.target, answerLang, true);
+          }
+        }
+        const st = Math.min(1, (elapsed - player.hopDur) / player.scrollDur);
+        const eased = st < 0.5 ? 4 * st * st * st : 1 - Math.pow(-2 * st + 2, 3) / 2;
+        state.cameraRow = player.fromRow + (player.row - player.fromRow) * eased;
+        if (st >= 1 && player.targetsPending) {
+          player.targetsPending = false;
+          updatePromptAndTargets();
+          $("ball-targets").style.visibility = "visible";
+          // Queue pronunciation of the next target word right after the guessed word
+          const nextRow = state.rows[player.row];
+          if (nextRow) {
+            const promptLang = state.direction === "ar-ru" ? "ar" : "ru";
+            enqueueVoice(nextRow.target, promptLang, false);
+          }
+        }
+      }
+    } else {
+      state.cameraRow = player.row;
+    }
+
+    renderRaceCanvas(now);
+    syncTargetButtonPositions();
+
+    state.rafId = requestAnimationFrame(raceLoop);
+  }
+
+  function renderRaceCanvas(now) {
+    const canvas = $("race-canvas");
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = rect.width;
+    const h = rect.height;
+
+    // 1. Butter-yellow background (1-to-1 with Kitten Hop)
+    ctx.fillStyle = "#fdf89b";
+    ctx.fillRect(0, 0, w, h);
+
+    const player = state.racers[0];
+
+    // 2. Draw upcoming rows from far to near (perspective depth)
+    const maxVisRow = Math.min(TOTAL_ROWS, Math.ceil(state.cameraRow) + 3);
+    const minVisRow = Math.max(1, Math.floor(state.cameraRow) + 1);
+
+    for (let rowIdx = maxVisRow; rowIdx >= minVisRow; rowIdx--) {
+      const dz = rowIdx - state.cameraRow;
+      if (dz <= 0.15) continue;
+      const proj = projectRow(dz, w, h);
+
+      if (rowIdx === TOTAL_ROWS) {
+        // Finish Cushion / Rug
+        const fw = w * 0.68 * proj.scale;
+        const fh = h * 0.14 * proj.scale;
+        ctx.save();
+        ctx.fillStyle = "rgba(155, 148, 72, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, proj.y + fh * 0.22, fw * 0.54, fh * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const fg = ctx.createRadialGradient(w * 0.5, proj.y, fw * 0.05, w * 0.5, proj.y, fw * 0.55);
+        fg.addColorStop(0, "#ffcf40");
+        fg.addColorStop(0.65, "#f5981b");
+        fg.addColorStop(1, "#7e1ba8");
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, proj.y, fw * 0.52, fh * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#3e0a63";
+        ctx.font = `900 ${Math.max(12, Math.round(24 * proj.scale))}px "Segoe UI", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("ФИНИШ", w * 0.5, proj.y);
+        ctx.restore();
+      }
+
+      const rowData = state.rows[rowIdx - 1];
+      if (!rowData) continue;
+      const isPlayerLeaping = player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur);
+      const isActiveFront = !isPlayerLeaping && (rowIdx === player.row + 1);
+
+      for (let c = 0; c < 4; c++) {
+        let wobble = 0;
+        let isWrong = false;
+        if (isActiveFront && state.wrongFlash.col === c && now < state.wrongFlash.until) {
+          isWrong = true;
+          wobble = Math.sin(now * 0.06) * 7;
+        }
+        let bounceScale = 1;
+        if (state.ballBounce.row === rowIdx && state.ballBounce.col === c) {
+          const bt = (now - state.ballBounce.start) / 240;
+          if (bt >= 0 && bt < 1) {
+            bounceScale = 1 + Math.sin(bt * Math.PI) * 0.14;
+          }
+        }
+        const isHover = isActiveFront && state.hoverCol === c;
+        drawYarnBall(
+          ctx,
+          proj.xs[c],
+          proj.y,
+          proj.ballR * (isHover ? 1.05 : 1) * bounceScale,
+          "#7e1ba8",
+          "#b650e8",
+          "#4b0a6e",
+          wobble,
+          isHover,
+          isWrong
+        );
+
+        // Draw preview words on far rows (front row words are rendered by crisp DOM buttons)
+        if (!isActiveFront) {
+          const choice = rowData.choices[c];
+          const askAr = state.direction === "ar-ru";
+          const txt = askAr ? choice.ru : choice.ar;
+          ctx.save();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          const fs = Math.max(10, Math.round((askAr ? (w < 540 ? 12 : 17) : (w < 540 ? 18 : 24)) * proj.scale));
+          ctx.font = `700 ${fs}px ${askAr ? '"Segoe UI", sans-serif' : '"Noto Naskh Arabic", Tahoma, sans-serif'}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, proj.xs[c], proj.y, proj.ballR * 1.72);
+          ctx.restore();
+        }
+      }
+    }
+
+    // 3. Draw bottom current oval yarn-pad (1-to-1 with Kitten Hop!)
+    ctx.save();
+    const padCx = w * 0.5;
+    const padCy = h * 0.88;
+    const padRx = w * 0.27;
+    const padRy = h * 0.22;
+    const padGrad = ctx.createRadialGradient(padCx, padCy - padRy * 0.25, padRx * 0.1, padCx, padCy, padRx);
+    padGrad.addColorStop(0, "#a940dc");
+    padGrad.addColorStop(0.65, "#7e1ba8");
+    padGrad.addColorStop(1, "#520d75");
+    ctx.fillStyle = padGrad;
+    ctx.beginPath();
+    ctx.ellipse(padCx, padCy, padRx, padRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fuzzy rim along bottom oval
+    ctx.fillStyle = "rgba(182, 84, 224, 0.72)";
+    for (let i = 0; i < 64; i++) {
+      const a = (i / 64) * Math.PI * 2;
+      const fx = padCx + Math.cos(a) * (padRx + 1.5);
+      const fy = padCy + Math.sin(a) * (padRy + 1.5);
+      ctx.fillRect(fx - 1.5, fy - 1.5, 3, 3);
+    }
+    ctx.restore();
+
+    // 4. Draw all 5 inanimate racers (4 bots + player) with clear 2.5D parabolic leap and elimination fall
+    const slotOffsets = [-0.20, -0.10, 0.0, 0.10, 0.20];
+    function getRacerAnchor(r, rowVal, colVal) {
+      const dz = rowVal - state.cameraRow;
+      const slotIdx = r.isPlayer ? 0 : (Number(r.id.split("-")[1]) + 1);
+      const padA = {
+        x: w * (0.5 + slotOffsets[slotIdx]),
+        y: h * (r.isPlayer ? 0.85 : 0.81),
+        size: Math.min(w, h * 1.6) * (r.isPlayer ? 0.13 : 0.088),
+        dz
+      };
+      if (dz <= 0) return padA;
+      const proj = projectRow(dz, w, h);
+      const ballA = {
+        x: proj.xs[colVal],
+        y: proj.y - proj.ballR * 0.56,
+        size: proj.ballR * 1.38,
+        dz
+      };
+      if (dz >= 1) return ballA;
+      const blend = dz * dz * (3 - 2 * dz);
+      return {
+        x: padA.x + (ballA.x - padA.x) * blend,
+        y: padA.y + (ballA.y - padA.y) * blend,
+        size: padA.size + (ballA.size - padA.size) * blend,
+        dz
+      };
+    }
+
+    const sortedForDepth = state.racers.slice().sort((a, b) => {
+      if (a.isPlayer !== b.isPlayer) return a.isPlayer ? 1 : -1;
+      return b.row - a.row;
+    });
+
+    for (const r of sortedForDepth) {
+      if (r.eliminated) {
+        const ft = Math.min(1, (now - r.eliminatedAt) / 520);
+        if (ft >= 1) continue;
+        const baseA = getRacerAnchor(r, r.row, r.col);
+        if (baseA.dz < -0.35 || baseA.dz > 3.6) continue;
+        ctx.save();
+        ctx.globalAlpha = 1 - ft;
+        drawInanimateFigure(ctx, baseA.x, baseA.y + ft * h * 0.16, baseA.size * (1 - ft * 0.25), r.color, r.shape, 1, 1);
+        ctx.restore();
+        continue;
+      }
+
+      const t = r.hopStart ? Math.min(1, (now - r.hopStart) / r.hopDur) : 1;
+      const startA = getRacerAnchor(r, r.fromRow, r.fromCol);
+      const endA = getRacerAnchor(r, r.row, r.col);
+      const avgDz = startA.dz + (endA.dz - startA.dz) * t;
+      if (avgDz < -0.35 || avgDz > 3.6) continue;
+
+      const easeT = t < 1 ? (t * (2 - t)) : 1;
+      let rx = startA.x + (endA.x - startA.x) * easeT;
+      const ry = startA.y + (endA.y - startA.y) * easeT;
+      const rSize = startA.size + (endA.size - startA.size) * easeT;
+
+      if (now < r.stumbleUntil) {
+        rx += Math.sin(now * 0.07) * 6;
+      }
+
+      // High, unmistakable parabolic leap arc + squash & stretch
+      const arcPeak = Math.max(h * 0.17, rSize * 1.25);
+      const arc = t < 1 ? Math.sin(t * Math.PI) * arcPeak : 0;
+      const squashX = t < 1 ? 1 - Math.sin(t * Math.PI) * 0.16 : 1;
+      const squashY = t < 1 ? 1 + Math.sin(t * Math.PI) * 0.22 : 1;
+
+      if (r.isPlayer) {
+        state.lastPlayerPos = { x: rx, y: ry - arc, size: rSize, t };
+      }
+
+      drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
+    }
+
+    // 5. Update & draw sparkle particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12;
+      p.life -= 0.04;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 6. Bottom-right vertical progress bar (1-to-1 with Kitten Hop!)
+    const barW = Math.max(12, w * 0.015);
+    const barH = Math.min(180, h * 0.30);
+    const barX = w - Math.max(38, w * 0.055);
+    const barY = h - barH - Math.max(24, h * 0.05);
+
+    ctx.save();
+    ctx.fillStyle = "#c2c2c2";
+    ctx.fillRect(barX - barW / 2, barY, barW, barH);
+    // White finish line cap at top
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(barX - barW / 2 - 2, barY, barW + 4, 6);
+
+    // 5 colored dots rising bottom -> top (grey dot if eliminated)
+    const dotR = Math.max(4.5, barW * 0.44);
+    state.racers.forEach((r, i) => {
+      const pct = Math.min(1, r.row / TOTAL_ROWS);
+      const dy = barY + barH - pct * (barH - 6);
+      const dx = barX + (i - 2) * (dotR * 1.05);
+      ctx.fillStyle = r.eliminated ? "#7a7a7a" : r.color.main;
+      ctx.beginPath();
+      ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = r.isPlayer ? 2 : 1;
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // ---- Init & Event Wiring ----
+  function initUI() {
+    const totalWords = CHAPTERS.reduce((s, c) => s + c.words.length, 0);
+    $("dict-count").textContent = `Словарь: ${CHAPTERS.length} глав · ${totalWords} слов с огласовками`;
+
+    const sel = $("select-chapter");
+    sel.replaceChildren();
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = `Все главы 1-${CHAPTERS.length} (${totalWords} слов)`;
+    sel.append(allOpt);
+
+    for (const ch of CHAPTERS) {
+      const opt = document.createElement("option");
+      opt.value = String(ch.id);
+      opt.textContent = `${ch.titleRu} (${ch.words.length})`;
+      sel.append(opt);
+    }
+
+    $("btn-play").onclick = () => { unlockAudio(); playTick("ui"); showScreen("setup"); };
+    $("btn-setup-back").onclick = () => { playTick("ui"); showScreen("title"); };
+    $("btn-next").onclick = () => {
+      unlockAudio();
+      state.playerName = ($("input-name").value || "").trim() || "Игрок 1";
+      state.chapterId = $("select-chapter").value;
+      state.direction = $("select-dir").value;
+      state.speed = $("select-speed").value;
+      playTick("ui");
+      showScreen("lobby");
+    };
+    $("btn-leave").onclick = () => { playTick("ui"); showScreen("setup"); };
+    $("btn-start").onclick = () => startRace();
+    $("btn-quit-race").onclick = () => {
+      state.raceSeq++;
+      stopVoice();
+      cancelRaceTimers();
+      state.raceActive = false;
+      state.raceFinished = false;
+      showScreen("lobby");
+    };
+    $("btn-speak").onclick = () => { unlockAudio(); speakPrompt(); };
+    $("btn-again").onclick = () => startRace();
+    $("btn-to-setup").onclick = () => { stopVoice(); showScreen("setup"); };
+
+    $("btn-sound").onclick = () => {
+      state.soundOn = !state.soundOn;
+      if (!state.soundOn) stopVoice();
+      $("btn-sound").textContent = "Звук: " + (state.soundOn ? "вкл" : "выкл");
+      $("btn-sound").setAttribute("aria-pressed", String(state.soundOn));
+    };
+
+    $("btn-fullscreen").onclick = () => {
+      const el = $("stage");
+      if (!document.fullscreenElement) {
+        el.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+
+    window.addEventListener("keydown", e => {
+      if (e.repeat) return;
+      if (state.screen === "race" && state.raceActive && !state.raceFinished) {
+        if (e.key >= "1" && e.key <= "4") {
+          handleChoice(Number(e.key) - 1);
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.screen === "title") renderTitleCanvas();
+      if (state.screen === "race") syncTargetButtonPositions();
+    });
+
+    renderTitleCanvas();
+  }
+
+  // Expose minimal test hooks for verification
+  window.__KITTEN_HOP_AR__ = {
+    getState: () => state,
+    getCorrectCol: () => {
+      const p = state.racers[0];
+      return p && state.rows[p.row] ? state.rows[p.row].correctCol : -1;
+    }
+  };
+
+  initUI();
+})();
+</script>
+</body>
+</html>
