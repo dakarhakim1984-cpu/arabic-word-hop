@@ -1006,7 +1006,27 @@ html, body {
 
   const HOP_DUR = 460;
   const SCROLL_DUR = 280;
-  const BOUNCE_DUR = 520;
+  const BOUNCE_DUR = 620;
+  const SHUFFLE_INTERVAL_MS = 5000;
+
+  // 15 strictly inanimate cartoon/arcade fail effects (player & all 10 rivals)
+  const FAIL_EFFECTS = [
+    { id: "hammer", sound: "thud", spark: "#ff9e40" },
+    { id: "lightning", sound: "zap", spark: "#ffe600" },
+    { id: "arrow", sound: "whoosh", spark: "#ff6e40" },
+    { id: "spring", sound: "boing", spark: "#40e0d0" },
+    { id: "whirlwind", sound: "whoosh", spark: "#b3e5fc" },
+    { id: "anvil", sound: "clang", spark: "#cfd8dc" },
+    { id: "snowball", sound: "pop", spark: "#ffffff" },
+    { id: "cannon", sound: "thud", spark: "#ff7043" },
+    { id: "ice", sound: "clang", spark: "#80deea" },
+    { id: "bubble", sound: "pop", spark: "#e1bee7" },
+    { id: "magnet", sound: "zap", spark: "#ff5252" },
+    { id: "fan", sound: "whoosh", spark: "#a7ffeb" },
+    { id: "laser", sound: "zap", spark: "#ff4081" },
+    { id: "meteor", sound: "thud", spark: "#ffab40" },
+    { id: "trampoline", sound: "boing", spark: "#ffd740" }
+  ];
 
   const state = {
     screen: "title",
@@ -1031,8 +1051,11 @@ html, body {
     bestStreak: 0,
     missedMap: new Map(),
     particles: [],
+    fxList: [],
     wrongFlash: { col: -1, until: 0 },
     ballBounce: { row: -1, col: -1, start: 0 },
+    shufflePulseUntil: 0,
+    nextShuffleAt: 0,
     hoverCol: -1,
     rafId: 0,
     raceSeq: 0,
@@ -1068,11 +1091,42 @@ html, body {
         osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      } else if (kind === "wrong") {
-        osc.frequency.setValueAtTime(175, now);
-        osc.frequency.exponentialRampToValueAtTime(125, now + 0.11);
-        gain.gain.setValueAtTime(0.08, now);
+      } else if (kind === "wrong" || kind === "thud") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.14);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      } else if (kind === "zap") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(720, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      } else if (kind === "boing") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      } else if (kind === "whoosh") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(560, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      } else if (kind === "clang") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+        gain.gain.setValueAtTime(0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else if (kind === "pop") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
       } else {
         osc.frequency.setValueAtTime(440, now);
         gain.gain.setValueAtTime(0.05, now);
@@ -1285,6 +1339,379 @@ html, body {
     }
 
     ctx.restore();
+  }
+
+  // Draw any of the 15 inanimate cartoon/arcade fail effects at (x, y)
+  function drawFailEffect(ctx, fx, now) {
+    const p = (now - fx.start) / fx.dur;
+    if (p < 0 || p >= 1) return false;
+    const s = fx.size;
+    const dir = fx.dir || 1;
+    const alpha = p > 0.78 ? (1 - (p - 0.78) / 0.22) : 1;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(fx.x, fx.y);
+
+    switch (fx.type) {
+      case "hammer": {
+        // Giant cartoon wooden mallet swinging from the side
+        const swing = p < 0.35 ? (-1.2 + (p / 0.35) * 1.45) : (0.25 - ((p - 0.35) / 0.65) * 0.4);
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.translate(s * 0.65, -s * 0.1);
+        ctx.rotate(swing);
+        // Handle
+        ctx.fillStyle = "#a16228";
+        ctx.fillRect(-s * 0.09, -s * 0.85, s * 0.18, s * 0.9);
+        // Mallet head
+        ctx.fillStyle = "#d94f2b";
+        ctx.strokeStyle = "#5c1b0c";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-s * 0.42, -s * 1.05, s * 0.84, s * 0.4, s * 0.08);
+        ctx.fill();
+        ctx.stroke();
+        // Metal band
+        ctx.fillStyle = "#ffd54f";
+        ctx.fillRect(-s * 0.08, -s * 1.05, s * 0.16, s * 0.4);
+        ctx.restore();
+        // Impact starburst
+        if (p > 0.2 && p < 0.75) {
+          ctx.strokeStyle = "#ffeb3b";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -s * 0.2, s * (0.25 + p * 0.55), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "lightning": {
+        // Bright zigzag bolt from sky + electric rings
+        ctx.strokeStyle = "#fff59d";
+        ctx.lineWidth = Math.max(4, s * 0.11);
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(s * 0.12 * dir, -s * 2.6);
+        ctx.lineTo(-s * 0.18 * dir, -s * 1.65);
+        ctx.lineTo(s * 0.16 * dir, -s * 1.25);
+        ctx.lineTo(-s * 0.15 * dir, -s * 0.55);
+        ctx.lineTo(0, -s * 0.08);
+        ctx.stroke();
+        ctx.strokeStyle = "#00e5ff";
+        ctx.lineWidth = Math.max(2, s * 0.05);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffee58";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.1, s * (0.3 + p * 0.55), s * (0.12 + p * 0.2), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      }
+      case "arrow": {
+        // Wooden arrow flying from side and vibrating on impact
+        const slide = p < 0.25 ? (1 - p / 0.25) * s * 1.8 : 0;
+        const vib = p >= 0.25 ? Math.sin(p * 45) * 0.08 * (1 - p) : 0;
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.translate(slide, -s * 0.28);
+        ctx.rotate(-0.18 + vib);
+        // Shaft
+        ctx.strokeStyle = "#8d5524";
+        ctx.lineWidth = Math.max(3, s * 0.07);
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.1, 0);
+        ctx.lineTo(s * 1.05, 0);
+        ctx.stroke();
+        // Steel tip
+        ctx.fillStyle = "#cfd8dc";
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.28, 0);
+        ctx.lineTo(-s * 0.02, -s * 0.12);
+        ctx.lineTo(-s * 0.02, s * 0.12);
+        ctx.closePath();
+        ctx.fill();
+        // Red feathers
+        ctx.fillStyle = "#ff5252";
+        ctx.beginPath();
+        ctx.moveTo(s * 0.82, 0);
+        ctx.lineTo(s * 1.12, -s * 0.16);
+        ctx.lineTo(s * 1.05, 0);
+        ctx.lineTo(s * 1.12, s * 0.16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        break;
+      }
+      case "spring": {
+        // Coiled steel spring popping out of the yarn ball
+        const ext = Math.sin(Math.min(1, p * 1.6) * Math.PI) * s * 0.95 + s * 0.2;
+        ctx.strokeStyle = "#455a64";
+        ctx.lineWidth = Math.max(3, s * 0.07);
+        ctx.beginPath();
+        const coils = 5;
+        for (let i = 0; i <= coils * 2; i++) {
+          const yy = - (i / (coils * 2)) * ext;
+          const xx = (i % 2 === 0 ? -1 : 1) * s * 0.24;
+          if (i === 0) ctx.moveTo(0, 0); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+        // Top launch pad
+        ctx.fillStyle = "#ff5252";
+        ctx.beginPath();
+        ctx.ellipse(0, -ext, s * 0.34, s * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case "whirlwind": {
+        // Spinning tornado funnel rings
+        for (let i = 0; i < 6; i++) {
+          const frac = i / 5;
+          const yy = -frac * s * 1.15;
+          const rx = s * (0.16 + frac * 0.42);
+          const off = Math.sin(p * 18 + i * 1.4) * s * 0.12;
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(179,229,252,0.9)" : "rgba(255,255,255,0.85)";
+          ctx.lineWidth = Math.max(2.5, s * 0.06);
+          ctx.beginPath();
+          ctx.ellipse(off, yy, rx, rx * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "anvil": {
+        // Heavy iron anvil dropping from above
+        const dropY = p < 0.3 ? (-s * 2.0 * (1 - p / 0.3)) : 0;
+        ctx.translate(0, dropY - s * 0.1);
+        ctx.fillStyle = "#37474f";
+        ctx.strokeStyle = "#1c262b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.52, -s * 0.45);
+        ctx.lineTo(s * 0.45, -s * 0.45);
+        ctx.lineTo(s * 0.32, -s * 0.2);
+        ctx.lineTo(s * 0.22, -s * 0.2);
+        ctx.lineTo(s * 0.34, 0);
+        ctx.lineTo(-s * 0.34, 0);
+        ctx.lineTo(-s * 0.22, -s * 0.2);
+        ctx.lineTo(-s * 0.52, -s * 0.36);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.fillRect(-s * 0.28, -s * 0.41, s * 0.52, s * 0.07);
+        break;
+      }
+      case "snowball": {
+        // Giant snowball flying in and bursting into snow puffs
+        if (p < 0.35) {
+          const sx = dir * s * 1.5 * (1 - p / 0.35);
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#b3e5fc";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sx, -s * 0.32, s * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          const bp = (p - 0.35) / 0.65;
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const d = bp * s * 0.85;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * d, -s * 0.3 + Math.sin(a) * d, s * (0.16 * (1 - bp * 0.5)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        break;
+      }
+      case "cannon": {
+        // Iron cannonball streaking across with smoke trail
+        const cx = dir * s * (1.6 - p * 3.0);
+        ctx.fillStyle = "rgba(180,180,180,0.55)";
+        for (let i = 1; i <= 4; i++) {
+          ctx.beginPath();
+          ctx.arc(cx + dir * i * s * 0.22, -s * 0.3, s * (0.24 - i * 0.03), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#263238";
+        ctx.beginPath();
+        ctx.arc(cx, -s * 0.3, s * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(cx - s * 0.08, -s * 0.38, s * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case "ice": {
+        // Translucent ice cube forming and cracking
+        const sc = Math.min(1, p * 3.5);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = "rgba(128, 222, 234, 0.62)";
+        ctx.strokeStyle = "#e0f7fa";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-s * 0.45, -s * 0.85, s * 0.9, s * 0.85, s * 0.1);
+        ctx.fill();
+        ctx.stroke();
+        // Diagonal ice shine + crack lines
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.3, -s * 0.72);
+        ctx.lineTo(-s * 0.05, -s * 0.45);
+        ctx.moveTo(s * 0.22, -s * 0.68);
+        ctx.lineTo(0, -s * 0.32);
+        ctx.lineTo(s * 0.28, -s * 0.15);
+        ctx.stroke();
+        break;
+      }
+      case "bubble": {
+        // Iridescent soap bubble expanding and popping
+        const br = s * (0.35 + Math.min(0.55, p * 0.7));
+        if (p < 0.72) {
+          ctx.fillStyle = "rgba(225, 190, 231, 0.35)";
+          ctx.strokeStyle = "#f3e5f5";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -s * 0.45 - p * s * 0.45, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.beginPath();
+          ctx.ellipse(-br * 0.35, -s * 0.45 - p * s * 0.45 - br * 0.35, br * 0.22, br * 0.11, -0.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "#ce93d8";
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * br * 0.75, -s * 0.75 + Math.sin(a) * br * 0.75);
+            ctx.lineTo(Math.cos(a) * br * 1.15, -s * 0.75 + Math.sin(a) * br * 1.15);
+            ctx.stroke();
+          }
+        }
+        break;
+      }
+      case "magnet": {
+        // U-shaped red magnet repelling with force arcs
+        ctx.translate(0, -s * 0.75);
+        ctx.strokeStyle = "#e53935";
+        ctx.lineWidth = Math.max(6, s * 0.16);
+        ctx.lineCap = "butt";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.3, Math.PI, 0);
+        ctx.lineTo(s * 0.3, s * 0.26);
+        ctx.moveTo(-s * 0.3, 0);
+        ctx.lineTo(-s * 0.3, s * 0.26);
+        ctx.stroke();
+        // Silver tips
+        ctx.fillStyle = "#eceff1";
+        ctx.fillRect(-s * 0.38, s * 0.18, s * 0.16, s * 0.14);
+        ctx.fillRect(s * 0.22, s * 0.18, s * 0.16, s * 0.14);
+        // Repulsion waves
+        ctx.strokeStyle = "#ffeb3b";
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 2; i++) {
+          const r = s * (0.28 + ((p * 2 + i * 0.5) % 1) * 0.45);
+          ctx.beginPath();
+          ctx.arc(0, s * 0.35, r, 0.2 * Math.PI, 0.8 * Math.PI);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "fan": {
+        // Spinning turbine fan blowing wind streaks
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.translate(s * 0.75, -s * 0.35);
+        ctx.save();
+        ctx.rotate(p * 24);
+        ctx.fillStyle = "#00acc1";
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.ellipse(0, -s * 0.18, s * 0.09, s * 0.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.fillStyle = "#006064";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+        // Wind streaks
+        ctx.strokeStyle = "#e0f7fa";
+        ctx.lineWidth = 3;
+        for (let i = -1; i <= 1; i++) {
+          const wx = -s * (0.25 + p * 0.9);
+          ctx.beginPath();
+          ctx.moveTo(wx, i * s * 0.18);
+          ctx.lineTo(wx - s * 0.45, i * s * 0.18);
+          ctx.stroke();
+        }
+        ctx.restore();
+        break;
+      }
+      case "laser": {
+        // Vertical neon energy beam + shock rings
+        const bw = s * (0.34 * (1 - p * 0.6));
+        ctx.fillStyle = "rgba(255, 64, 129, 0.45)";
+        ctx.fillRect(-bw, -s * 2.8, bw * 2, s * 2.8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-bw * 0.35, -s * 2.8, bw * 0.7, s * 2.8);
+        ctx.strokeStyle = "#ff4081";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.05, s * (0.2 + p * 0.7), s * (0.08 + p * 0.25), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      }
+      case "meteor": {
+        // Fiery meteor plunging diagonally with flame tail
+        const mp = Math.min(1, p * 2.1);
+        const mx = dir * s * 1.4 * (1 - mp);
+        const my = -s * 1.8 * (1 - mp) - s * 0.2;
+        // Flame tail
+        ctx.strokeStyle = "#ff9100";
+        ctx.lineWidth = Math.max(6, s * 0.24);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + dir * s * 0.65, my - s * 0.75);
+        ctx.stroke();
+        // Rock
+        ctx.fillStyle = "#5d4037";
+        ctx.beginPath();
+        ctx.arc(mx, my, s * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffea00";
+        ctx.beginPath();
+        ctx.arc(mx, my, s * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      default: {
+        // trampoline: bright striped rebound shield flexing under the figure
+        const flex = Math.sin(Math.min(1, p * 2) * Math.PI) * s * 0.18;
+        ctx.fillStyle = "#ffca28";
+        ctx.strokeStyle = "#e65100";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.12 + flex, s * 0.54, s * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ff5252";
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.12 + flex, s * 0.26, s * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+    }
+
+    ctx.restore();
+    return true;
   }
 
   // Strictly inanimate geometric characters (zero eyes, zero faces, zero living beings)
@@ -1744,6 +2171,8 @@ html, body {
           bounceStart: 0,
           bounceDur: BOUNCE_DUR,
           bounceCol: -1,
+          bounceHitTriggered: true,
+          bounceFxId: "",
           nextHopAt: 0,
           minMs: spd.minMs + frac * (span * 0.2),
           maxMs: spd.maxMs - (1 - frac) * (span * 0.2),
@@ -1767,7 +2196,10 @@ html, body {
     state.bestStreak = 0;
     state.missedMap = new Map();
     state.particles = [];
+    state.fxList = [];
     state.wrongFlash = { col: -1, until: 0 };
+    state.shufflePulseUntil = 0;
+    state.nextShuffleAt = 0;
     state.hoverCol = -1;
 
     showScreen("race");
@@ -1809,6 +2241,7 @@ html, body {
     const now = performance.now();
     state.raceActive = true;
     state.startTime = now;
+    state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
     for (const r of state.racers) {
       if (!r.isPlayer) {
         r.nextHopAt = now + r.minMs + Math.random() * (r.maxMs - r.minMs);
@@ -1817,6 +2250,30 @@ html, body {
     // Automatically pronounce the first target word
     speakPrompt();
   }
+
+  // Shuffle the 4 choices on the player's current active row so correctCol moves to a new column
+  function shuffleActiveRowChoices(now) {
+    const player = state.racers[0];
+    if (!player || player.row >= TOTAL_ROWS) return false;
+    const rowData = state.rows[player.row];
+    if (!rowData || rowData.choices.length < 4) return false;
+
+    const prevCorrect = rowData.correctCol;
+    let nextChoices = shuffle(rowData.choices);
+    // Guarantee the correct answer moves to a different ball
+    if (nextChoices.indexOf(rowData.target) === prevCorrect) {
+      const swapWith = (prevCorrect + 1 + Math.floor(Math.random() * 3)) % 4;
+      [nextChoices[prevCorrect], nextChoices[swapWith]] = [nextChoices[swapWith], nextChoices[prevCorrect]];
+    }
+    rowData.choices = nextChoices;
+    rowData.correctCol = nextChoices.indexOf(rowData.target);
+    state.shufflePulseUntil = now + 360;
+    state.wrongFlash = { col: -1, until: 0 };
+    updatePromptAndTargets();
+    return true;
+  }
+
+  // Strictly inanimate geometric characters (zero eyes, zero faces, zero living beings)
 
   function spawnSparkles(x, y, colorHex) {
     for (let i = 0; i < 12; i++) {
@@ -1947,6 +2404,7 @@ html, body {
       player.bounceStart = now;
       player.bounceCol = colIdx;
       player.bounceHitTriggered = false;
+      player.bounceFxId = FAIL_EFFECTS[Math.floor(Math.random() * FAIL_EFFECTS.length)].id;
       state.missedMap.set(rowData.target.ar, rowData.target);
       playTick("hop");
       if (player.lives <= 0) {
@@ -2102,14 +2560,10 @@ html, body {
       state.elapsedMs = now - state.startTime;
       updateHud();
 
-      // Advance 10 computer bots: exactly 1 survivor finishes; the other 9 make wrong bounce-back jumps & drop out!
+      // Advance 10 computer bots: bots hop to independent random columns so they never reveal player's answer!
       for (const r of state.racers) {
         if (r.isPlayer || r.eliminated || r.row >= TOTAL_ROWS) continue;
         if (now >= r.nextHopAt) {
-          const targetRowData = state.rows[r.row];
-          const correctCol = targetRowData ? targetRowData.correctCol : 0;
-          const wrongCols = [0, 1, 2, 3].filter(c => c !== correctCol);
-
           let makeMistake = false;
           if (!r.isSurvivor) {
             if (r.row >= r.failAtRow) {
@@ -2124,7 +2578,9 @@ html, body {
           if (makeMistake) {
             r.lives = Math.max(0, r.lives - 1);
             r.bounceStart = now;
-            r.bounceCol = wrongCols[Math.floor(Math.random() * wrongCols.length)];
+            r.bounceCol = Math.floor(Math.random() * 4);
+            r.bounceHitTriggered = false;
+            r.bounceFxId = FAIL_EFFECTS[Math.floor(Math.random() * FAIL_EFFECTS.length)].id;
             if (r.lives <= 0) {
               r.eliminated = true;
               r.eliminatedAt = now + BOUNCE_DUR;
@@ -2135,7 +2591,7 @@ html, body {
             r.fromRow = r.row;
             r.fromCol = r.col;
             r.row++;
-            r.col = correctCol;
+            r.col = Math.floor(Math.random() * 4);
             r.hopStart = now;
             if (r.row >= TOTAL_ROWS) {
               r.finishMs = now - state.startTime;
@@ -2145,16 +2601,45 @@ html, body {
           }
         }
       }
+
+      // Every 5 seconds, shuffle the 4 choices on the player's current row (only when player is idle, not mid-jump/bounce)
+      const playerBusy =
+        player.targetsPending ||
+        (player.hopStart && (now - player.hopStart) < (player.hopDur + player.scrollDur)) ||
+        (player.bounceStart && (now - player.bounceStart) < player.bounceDur);
+      if (!playerBusy && state.nextShuffleAt && now >= state.nextShuffleAt) {
+        shuffleActiveRowChoices(now);
+        state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
+      }
     }
 
-    // Trigger wrong-ball hit feedback at apex (50%) of player's bounce-back jump
-    if (player.bounceStart && !player.bounceHitTriggered && (now - player.bounceStart) >= player.bounceDur * 0.48) {
-      player.bounceHitTriggered = true;
-      state.wrongFlash = { col: player.bounceCol, until: now + 340 };
-      playTick("wrong");
-      const rect = $("race-canvas").getBoundingClientRect();
-      const proj = projectRow(1, rect.width, rect.height);
-      spawnSparkles(proj.xs[player.bounceCol], proj.y - proj.ballR * 0.35, "#ff5252");
+    // Trigger fun fail visual effect at apex (46%) of bounce-back for BOTH player AND visible rivals!
+    const rectNow = $("race-canvas").getBoundingClientRect();
+    for (const r of state.racers) {
+      if (r.bounceStart && !r.bounceHitTriggered && (now - r.bounceStart) >= r.bounceDur * 0.46) {
+        r.bounceHitTriggered = true;
+        const fxMeta = FAIL_EFFECTS.find(f => f.id === r.bounceFxId) || FAIL_EFFECTS[0];
+        const dz = (r.row + 1) - state.cameraRow;
+        if (dz > 0.1 && dz < 3.4 && rectNow.width && rectNow.height) {
+          const proj = projectRow(dz, rectNow.width, rectNow.height);
+          const fxX = proj.xs[r.bounceCol];
+          const fxY = proj.y - proj.ballR * 0.35;
+          state.fxList.push({
+            type: fxMeta.id,
+            x: fxX,
+            y: fxY,
+            size: proj.ballR * (r.isPlayer ? 1.45 : 1.05),
+            start: now,
+            dur: 560,
+            dir: r.bounceCol < 2 ? -1 : 1
+          });
+          spawnSparkles(fxX, fxY, fxMeta.spark);
+        }
+        if (r.isPlayer) {
+          state.wrongFlash = { col: r.bounceCol, until: now + 380 };
+          playTick(fxMeta.sound);
+        }
+      }
     }
 
     // Two-phase Kitten Hop camera:
@@ -2183,6 +2668,7 @@ html, body {
         state.cameraRow = player.fromRow + (player.row - player.fromRow) * eased;
         if (st >= 1 && player.targetsPending) {
           player.targetsPending = false;
+          state.nextShuffleAt = now + SHUFFLE_INTERVAL_MS;
           updatePromptAndTargets();
           $("ball-targets").style.visibility = "visible";
           // Queue pronunciation of the next target word right after the guessed word
@@ -2281,7 +2767,12 @@ html, body {
             bounceScale = 1 + Math.sin(bt * Math.PI) * 0.14;
           }
         }
+        if (isActiveFront && now < state.shufflePulseUntil) {
+          const pt = 1 - (state.shufflePulseUntil - now) / 360;
+          bounceScale *= 1 + Math.sin(pt * Math.PI) * 0.09;
+        }
         const isHover = isActiveFront && state.hoverCol === c;
+        const isShuffling = isActiveFront && now < state.shufflePulseUntil;
         drawYarnBall(
           ctx,
           proj.xs[c],
@@ -2291,7 +2782,7 @@ html, body {
           "#b650e8",
           "#4b0a6e",
           wobble,
-          isHover,
+          isHover || isShuffling,
           isWrong
         );
 
@@ -2429,7 +2920,18 @@ html, body {
         if (r.isPlayer) {
           state.lastPlayerPos = { x: rx, y: ry - arc, size: rSize, bt, bouncing: true };
         }
-        drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
+        // Tumble spin on the rebound flight back
+        if (bt >= 0.5) {
+          const spinU = (bt - 0.5) / 0.5;
+          const spinDir = r.bounceCol < 2 ? 1 : -1;
+          ctx.save();
+          ctx.translate(rx, ry - arc - rSize * 0.45);
+          ctx.rotate(spinDir * spinU * Math.PI * 2);
+          drawInanimateFigure(ctx, 0, rSize * 0.45, rSize, r.color, r.shape, squashX, squashY);
+          ctx.restore();
+        } else {
+          drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
+        }
         continue;
       }
 
@@ -2457,7 +2959,14 @@ html, body {
       drawInanimateFigure(ctx, rx, ry - arc, rSize, r.color, r.shape, squashX, squashY);
     }
 
-    // 5. Update & draw sparkle particles
+    // 5. Draw active cartoon fail effects (hammer, lightning, arrow, spring, etc.)
+    for (let i = state.fxList.length - 1; i >= 0; i--) {
+      if (!drawFailEffect(ctx, state.fxList[i], now)) {
+        state.fxList.splice(i, 1);
+      }
+    }
+
+    // 5b. Update & draw sparkle particles
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
       p.x += p.vx;
@@ -2542,6 +3051,8 @@ html, body {
       state.raceSeq++;
       stopVoice();
       cancelRaceTimers();
+      state.fxList = [];
+      state.particles = [];
       state.raceActive = false;
       state.raceFinished = false;
       showScreen("lobby");
